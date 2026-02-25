@@ -1,0 +1,108 @@
+# All UI text strings — no hard-coded labels in src/frontend.
+# This file is served to the frontend via GET /config/labels.
+# i18n-ready: add locale keys and load by user preference when needed.
+# See docs/VISUALIZATIONS.md, docs/CONFIGURATION.md#ui
+config_version: "1.0"
+locale: en
+
+labels:
+  # ── Navigation ─────────────────────────────────────────────────────────────
+  nav:
+    dashboard: "Dashboard"
+    activities: "Activities"
+    experiments: "Experiments"
+    coaching: "Coaching"
+    compare: "Compare"
+    settings: "Settings"
+
+  # ── Metric display names (fallback if not set in metrics/*.yaml) ──────────
+  metrics:
+    pace: "Pace"
+    swolf: "SWOLF"
+    dps: "DPS"
+    strokes: "Strokes"
+    distance: "Distance"
+    duration: "Duration"
+    hr: "Heart Rate"
+    rest: "Rest"
+    consistency: "Consistency"
+    rest_creep: "Rest Creep"
+    cadence: "Stroke Rate"
+    active_distance: "Active Distance"
+    total_lengths: "Total Lengths"
+
+  # ── Dashboard lenses ───────────────────────────────────────────────────────
+  dashboard:
+    today: "Today"
+    this_week: "This Week"
+    experiment_progress: "{completed}/{total} targets met"
+    no_activities: "No activities yet — drop a .fit file to get started"
+    trend_lens_title: "Trends"
+    advice_lens_title: "Focus"
+    experiments_lens_title: "Progress"
+    loading: "Loading…"
+
+  # ── Activity detail ────────────────────────────────────────────────────────
+  activity:
+    lengths_table_title: "Lengths"
+    sets_title: "Sets"
+    drawer_title: "Activity Detail"
+    provenance_tooltip: "How this was calculated"
+    no_sets: "Sets not yet reconstructed"
+    no_hr: "No HR data"
+
+  # ── Coaching ───────────────────────────────────────────────────────────────
+  coaching:
+    primary_lever: "Focus: {lever_name}"
+    evidence_link: "See length #{length_number}"
+    evidence_set_link: "See set #{set_number}"
+    no_issues: "Looking good — maintain current approach."
+    prescription_header: "Try next session:"
+    constraint_label: "Constraint"
+    drill_label: "Drill"
+
+  # ── Quality flags ─────────────────────────────────────────────────────────
+  quality_flags:
+    low_pool_confidence: "Pool length uncertain"
+    overlapping_session: "Possible duplicate session"
+    outlier_pace: "Pace outlier detected"
+    outlier_swolf: "SWOLF outlier detected"
+    mixed_strokes: "Mixed stroke types detected"
+    short_active_length: "Very short active length (push-off artifact?)"
+    hr_spike: "HR spike detected (sensor artifact?)"
+    timezone_mismatch: "Timezone mismatch"
+
+  # ── Units ─────────────────────────────────────────────────────────────────
+  units:
+    meters: "m"
+    yards: "y"
+    seconds_per_100m: "/100m"
+    seconds_per_100y: "/100y"
+    bpm: "bpm"
+    strokes: "str"
+    minutes: "min"
+    score: "pts"
+
+  # ── Command palette ────────────────────────────────────────────────────────
+  command_palette:
+    placeholder: "Search activities, metrics, commands…"
+    open_hint: "⌘K"
+    go_to: "Go to {name}"
+    compare_mode_on: "Enable Compare Mode"
+    compare_mode_off: "Disable Compare Mode"
+
+  # ── Compare mode ──────────────────────────────────────────────────────────
+  compare:
+    select_first: "Select first activity"
+    select_second: "Select second to compare"
+    diff_title: "Comparison: {a} vs {b}"
+    no_diff: "Select two activities to compare"
+
+  # ── Ingestion ─────────────────────────────────────────────────────────────
+  ingest:
+    drop_hint: "Drop a .fit or .zip file to import"
+    ingesting: "Importing…"
+    success: "Imported {activity_id}"
+    duplicate: "Already imported (skipped)"
+    quarantined: "File quarantined — check data health"
+    error: "Import failed: {message}"

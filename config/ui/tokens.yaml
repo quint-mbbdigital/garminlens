@@ -1,0 +1,139 @@
+# Stroke type + set type color/icon design tokens.
+# Used by both backend (API /config/ui-tokens endpoint) and frontend
+# (Recharts series colors, set chips, legend labels).
+# All color values are hex strings.
+# See docs/VISUALIZATIONS.md#visual-design-rules, docs/CONFIGURATION.md#ui
+config_version: "1.0"
+
+# ── Stroke type tokens ────────────────────────────────────────────────────────
+# Keys must match stroke_type values stored in lengths_swim.stroke_type.
+# Source of FIT stroke type strings: Garmin FIT SDK swim_stroke enumeration.
+stroke_tokens:
+  freestyle:
+    color: "#3b82f6"        # blue-500 — primary, most common stroke
+    color_muted: "#1d4ed8"  # blue-700
+    icon: "~"
+    short: "FR"
+    display_name: "Freestyle"
+
+  backstroke:
+    color: "#10b981"        # emerald-500
+    color_muted: "#047857"  # emerald-700
+    icon: "↑"
+    short: "BK"
+    display_name: "Backstroke"
+
+  breaststroke:
+    color: "#8b5cf6"        # violet-500
+    color_muted: "#6d28d9"  # violet-700
+    icon: "◇"
+    short: "BR"
+    display_name: "Breaststroke"
+
+  butterfly:
+    color: "#f59e0b"        # amber-500
+    color_muted: "#b45309"  # amber-700
+    icon: "↕"
+    short: "FLY"
+    display_name: "Butterfly"
+
+  mixed:
+    color: "#6b7280"        # gray-500
+    color_muted: "#374151"  # gray-700
+    icon: "~"
+    short: "MX"
+    display_name: "Mixed"
+
+  drill:
+    color: "#ec4899"        # pink-500
+    color_muted: "#9d174d"  # pink-800
+    icon: "⊕"
+    short: "DR"
+    display_name: "Drill"
+
+  unknown:
+    color: "#475569"        # slate-600
+    color_muted: "#1e293b"  # slate-800
+    icon: "?"
+    short: "?"
+    display_name: "Unknown"
+
+# ── Set type tokens ───────────────────────────────────────────────────────────
+# Keys must match label values from config/heuristics/set_reconstruction.yaml.
+set_tokens:
+  warmup:
+    color: "#22c55e"        # green-500
+    display_name: "Warmup"
+    short: "WU"
+
+  main:
+    color: "#3b82f6"        # blue-500
+    display_name: "Main"
+    short: "MS"
+
+  drill:
+    color: "#ec4899"        # pink-500
+    display_name: "Drill"
+    short: "DR"
+
+  sprint:
+    color: "#ef4444"        # red-500
+    display_name: "Sprint"
+    short: "SP"
+
+  cooldown:
+    color: "#8b5cf6"        # violet-500
+    display_name: "Cooldown"
+    short: "CD"
+
+# ── Rest token ────────────────────────────────────────────────────────────────
+rest_token:
+  color: "#334155"          # slate-700
+  display_name: "Rest"
+  short: "RST"
+
+# ── Activity type tokens ──────────────────────────────────────────────────────
+# Keys must match activity_type values in config/activities.yaml and the activities table.
+activity_type_tokens:
+  swim:
+    icon: "🏊"
+    color: "#3b82f6"   # blue-500
+  run:
+    icon: "🏃"
+    color: "#10b981"   # emerald-500
+  bike:
+    icon: "🚴"
+    color: "#f59e0b"   # amber-500
+
+# ── Dashboard KPI sparkline definitions ───────────────────────────────────────
+# These drive the 4-card trend lens on the main dashboard.
+# Keys must match metric IDs in config/metrics/*.yaml.
+# format_type: "score" | "pace" | "distance" | "score_100"
+#   score     → v.toFixed(1)
+#   pace      → formatPace(v).split("/")[0]   (e.g. "1:48")
+#   distance  → formatDistance(v)             (e.g. "1,500m")
+#   score_100 → v.toFixed(0)                  (integer, e.g. "72")
+dashboard_metrics:
+  - id: median_swolf
+    label: SWOLF
+    color: "#3b82f6"        # blue-500 — matches freestyle stroke token
+    higher_is_better: false
+    format_type: score
+
+  - id: median_pace_per_100m
+    label: Pace
+    color: "#10b981"        # emerald-500
+    higher_is_better: false
+    format_type: pace
+
+  - id: active_distance_m
+    label: Distance
+    color: "#f59e0b"        # amber-500
+    higher_is_better: true
+    format_type: distance
+
+  - id: consistency_score
+    label: Consistency
+    color: "#8b5cf6"        # violet-500
+    higher_is_better: true
+    format_type: score_100

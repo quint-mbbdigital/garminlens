@@ -1,0 +1,78 @@
+# Set/interval reconstruction heuristics.
+# All numeric thresholds that control how raw lengths are grouped into sets
+# live here — never in src/ code.
+# See docs/RECONSTRUCTION.md, docs/CONFIGURATION.md#heuristics
+config_version: "1.0"
+
+set_reconstruction:
+  # Maximum time gap (seconds) within a set before it is split into two separate sets.
+  # Source: practical coaching standard — 15s is a micro-rest or push-off delay,
+  # anything longer signals a real rest period between sets.
+  max_rest_gap_seconds: 15
+
+  # Pace change (percent above/below rolling average) that triggers a new set boundary.
+  # Source: empirical testing — 8% catches true effort changes without noise from
+  # turn variability or outlier lengths.
+  pace_change_threshold_pct: 8.0
+
+  # If the stroke type changes between consecutive active lengths, always start
+  # a new set — even if pace and rest gaps are within threshold.
+  stroke_change_counts_as_new_set: true
+
+  # Minimum number of active lengths (is_active=True) for a group to be counted
+  # as a set. Shorter groups are merged into adjacent sets or discarded as artifacts.
+  minimum_lengths_per_set: 2
+
+  # Maximum time_seconds for a length flagged as is_active=False to still be
+  # considered a "rest length" (vs. a new set). Beyond this, assume the swimmer
+  # left the pool or had a significant break.
+  max_active_rest_seconds: 120
+
+  # ── Set labeling rules ───────────────────────────────────────────────────
+  # Rules are evaluated in order; first match wins.
+  # All pace values in seconds/100m; rest_ratio = rest_time / (rest_time + swim_time).
+  # Label strings must match set_tokens keys in config/ui/tokens.yaml.
+  labeling_rules:
+    warmup:
+      label: "warmup"
+      # Warm-up: must be the FIRST set AND slow pace.
+      # Source: warmup is identified by position (start of session) + easy effort.
+      # 2:10/100m = 130s/100m is a comfortable easy pace for most swimmers.
+      must_be_first_set: true
+      max_pace_seconds_per_100m: 130
+
+    cooldown:
+      label: "cooldown"
+      # Cooldown: slow pace AND must be the last set in the session.
+      max_pace_seconds_per_100m: 120
+      must_be_last_set: true
+
+    sprint:
+      label: "sprint"
+      # Sprint: significantly faster than session median pace.
+      # 0.85 = 15% faster than median. E.g. median 80s/100m → sprint if < 68s/100m.
+      # max_length_count: sprints are short by definition (≤4 lengths = ≤100m in 25m pool).
+      pace_factor_below_median: 0.85
+      max_length_count: 4
+
+    drill:
+      label: "drill"
+      # Drill: FIT device explicitly flags the length as drill mode.
+      # Some watches set a drill flag in the FIT length message.
+      explicit_drill_flag: true
+
+    main:
+      label: "main"
+      # Main set: catch-all for everything that doesn't match above.
+
+  # ── Repeat block detection ───────────────────────────────────────────────
+  # Detects patterns like "8×25" or "4×100" within a set.
+  repeat_detection:
+    # Minimum number of consecutive similar lengths to call a "repeat block".
+    minimum_reps: 2
+    # Maximum pace variation (%) within a repeat block. Beyond this, the block
+    # is not considered a true repeat (athlete was inconsistent).
+    max_pace_variation_pct: 12.0
+    # Maximum distance variation (%) within a repeat block (handles pool-length
+    # detection rounding).
+    max_distance_variation_pct: 5.0

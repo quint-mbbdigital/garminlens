@@ -1,0 +1,65 @@
+# Metrics shared across all activity types.
+# Activity-specific metrics live in config/metrics/{activity_type}.yaml.
+# See docs/METRICS.md, docs/CONFIGURATION.md#metrics
+config_version: "1.0"
+
+metrics:
+  distance_m:
+    display_name: "Distance"
+    unit: "m"
+    category: "session"
+    source_fields:
+      - "distance_m"
+    formula: "pl.col('distance_m').sum()"
+    higher_is_better: true
+    cacheable: true
+    trendable: true
+    optional: false
+    ui:
+      sparkline: true
+      format: "distance"
+
+  duration_seconds:
+    display_name: "Duration"
+    unit: "seconds"
+    category: "session"
+    source_fields:
+      - "time_seconds"    # Formula reads time_seconds, not the activities-table duration_seconds
+    formula: "pl.col('time_seconds').sum()"
+    higher_is_better: null    # More is not inherently better
+    cacheable: true
+    trendable: false
+    optional: false
+    ui:
+      sparkline: false
+      format: "duration"
+
+  hr_avg_bpm:
+    display_name: "Avg HR"
+    unit: "bpm"
+    category: "session"
+    source_fields:
+      - "hr_avg_bpm"
+    formula: "pl.col('hr_avg_bpm').mean()"
+    higher_is_better: null
+    cacheable: true
+    trendable: true
+    optional: true            # Not all activities or devices record HR
+    ui:
+      sparkline: true
+      format: "bpm"
+
+  hr_max_bpm:
+    display_name: "Max HR"
+    unit: "bpm"
+    category: "session"
+    source_fields:
+      - "hr_avg_bpm"
+    formula: "pl.col('hr_avg_bpm').drop_nulls().max()"
+    higher_is_better: null
+    cacheable: true
+    trendable: false
+    optional: true
+    ui:
+      sparkline: false
+      format: "bpm"

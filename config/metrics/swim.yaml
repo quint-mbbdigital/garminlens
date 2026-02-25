@@ -1,0 +1,285 @@
+# Swimming-specific metrics.
+# Metric IDs must be unique across all metrics/*.yaml files.
+# See docs/METRICS.md for category definitions and computation rules.
+# See docs/CONFIGURATION.md#metrics for the full field spec.
+config_version: "1.0"
+
+metrics:
+  # ── Per-length metrics ────────────────────────────────────────────────────
+
+  pace_per_100m:
+    display_name: "Pace"
+    unit: "seconds/100m"
+    category: "length"
+    source_fields:
+      - "time_seconds"
+      - "distance_m"
+    # Formula: time_seconds / distance_m * 100 → seconds per 100m
+    formula: "pl.col('time_seconds') / pl.col('distance_m') * 100.0"
+    higher_is_better: false
+    cacheable: true
+    trendable: true
+    frontier_axis: "x"      # X-axis on efficiency frontier scatter
+    optional: false
+    ui:
+      sparkline: true
+      format: "pace"
+      frontier_axis: "x"
+
+  strokes_per_length:
+    display_name: "Strokes/Length"
+    unit: "strokes"
+    category: "length"
+    source_fields:
+      - "stroke_count"
+    formula: "pl.col('stroke_count').cast(pl.Float64)"
+    higher_is_better: false
+    cacheable: true
+    trendable: true
+    frontier_axis: "y"      # Y-axis on efficiency frontier scatter
+    optional: false
+    ui:
+      sparkline: true
+      format: "count"
+      frontier_axis: "y"
+
+  swolf:
+    display_name: "SWOLF"
+    unit: "score"
+    category: "length"
+    # Classic SWOLF: time (seconds for the length) + stroke count.
+    # Lower = faster swim with fewer strokes = more efficient.
+    # Source: Swim Golf concept from US Masters Swimming.
+    source_fields:
+      - "time_seconds"
+      - "stroke_count"
+    formula: "pl.col('time_seconds') + pl.col('stroke_count').cast(pl.Float64)"
+    higher_is_better: false
+    cacheable: true
+    trendable: true
+    optional: false
+    ui:
+      sparkline: true
+      format: "score"
+
+  dps_m:
+    display_name: "DPS"
+    unit: "m/stroke"
+    category: "length"
+    source_fields:
+      - "distance_m"
+      - "stroke_count"
+    formula: "pl.col('distance_m') / pl.col('stroke_count').cast(pl.Float64)"
+    higher_is_better: true
+    cacheable: true
+    trendable: true
+    optional: false
+    ui:
+      sparkline: true
+      format: "decimal_2"
+
+  cadence:
+    display_name: "Stroke Rate"
+    unit: "strokes/min"
+    category: "length"
+    source_fields:
+      - "stroke_count"
+      - "time_seconds"
+    formula: "pl.col('stroke_count').cast(pl.Float64) / (pl.col('time_seconds') / 60.0)"
+    higher_is_better: null
+    cacheable: true
+    trendable: false
+    optional: true           # Requires accurate stroke detection
+    ui:
+      sparkline: false
+      format: "decimal_1"
+
+  rest_seconds:
+    display_name: "Rest"
+    unit: "seconds"
+    category: "length"
+    source_fields:
+      - "time_seconds"
+      - "is_active"
+    # Rest lengths have is_active=False; time_seconds is the rest duration.
+    formula: "pl.when(pl.col('is_active').not_()).then(pl.col('time_seconds')).otherwise(0.0)"
+    higher_is_better: false
+    cacheable: true
+    trendable: false
+    optional: false
+    ui:
+      sparkline: false
+      format: "duration_short"
+
+  # ── Session-level metrics ─────────────────────────────────────────────────
+
+  total_lengths:
+    display_name: "Total Lengths"
+    unit: "lengths"
+    category: "session"
+    source_fields:
+      - "is_active"
+    formula: "pl.col('is_active').sum()"
+    higher_is_better: true
+    cacheable: true
+    trendable: true
+    optional: false
+    ui:
+      sparkline: true
+      format: "count"
+
+  active_distance_m:
+    display_name: "Active Distance"
+    unit: "m"
+    category: "session"
+    source_fields:
+      - "distance_m"
+      - "is_active"
+    formula: "pl.when(pl.col('is_active')).then(pl.col('distance_m')).otherwise(pl.lit(0.0)).sum()"
+    higher_is_better: true
+    cacheable: true
+    trendable: true
+    optional: false
+    ui:
+      sparkline: true
+      format: "distance"
+
+  median_swolf:
+    display_name: "Median SWOLF"
+    unit: "score"
+    category: "session"
+    source_fields:
+      - "swolf"
+      - "is_active"
+    formula: "pl.when(pl.col('is_active')).then(pl.col('swolf')).otherwise(None).median()"
+    higher_is_better: false
+    cacheable: true
+    trendable: true
+    optional: false
+    ui:
+      sparkline: true
+      format: "score"
+
+  median_pace_per_100m:
+    display_name: "Median Pace"
+    unit: "seconds/100m"
+    category: "session"
+    source_fields:
+      - "pace_per_100m"
+      - "is_active"
+    formula: "pl.when(pl.col('is_active')).then(pl.col('pace_per_100m')).otherwise(None).median()"
+    higher_is_better: false
+    cacheable: true
+    trendable: true
+    optional: false
+    ui:
+      sparkline: true
+      format: "pace"
+
+  total_rest_seconds:
+    display_name: "Total Rest"
+    unit: "seconds"
+    category: "session"
+    source_fields:
+      - "time_seconds"
+      - "is_active"
+    formula: "pl.when(pl.col('is_active').not_()).then(pl.col('time_seconds')).otherwise(pl.lit(0.0)).sum()"
+    higher_is_better: false
+    cacheable: true
+    trendable: true
+    optional: false
+    ui:
+      sparkline: false
+      format: "duration_short"
+
+  # ── Complex session metrics (use custom UDFs — formula: "custom:*") ────────
+
+  rest_creep_seconds:
+    display_name: "Rest Creep"
+    unit: "seconds"
+    category: "session"
+    # Rest creep: average rest in second half of session minus first half.
+    # Positive = rests are growing (fatigue indicator).
+    source_fields:
+      - "time_seconds"
+      - "is_active"
+      - "length_number"
+    formula: "custom:rest_creep_v1"    # Registered UDF in metrics/registry.py
+    higher_is_better: false
+    cacheable: true
+    trendable: true
+    optional: false
+    ui:
+      sparkline: false
+      format: "duration_short"
+
+  stroke_mix_pct:
+    display_name: "Stroke Mix"
+    unit: "percent_json"
+    category: "session"
+    # Returns a JSON dict: {"freestyle": 80.5, "breaststroke": 19.5}
+    # Stroke type keys come from config/ui/tokens.yaml.
+    source_fields:
+      - "stroke_type"
+      - "distance_m"
+      - "is_active"
+    formula: "custom:stroke_mix_v1"
+    higher_is_better: null
+    cacheable: true
+    trendable: false
+    optional: false
+    ui:
+      sparkline: false
+      format: "percent_json"
+
+  consistency_score:
+    display_name: "Consistency"
+    unit: "score"
+    category: "session"
+    # Weighted combination of pace and stroke-count variance. 0–100, higher = better.
+    # Weights configured in config/analytics.yaml#consistency.
+    source_fields:
+      - "pace_per_100m"
+      - "strokes_per_length"
+      - "stroke_type"
+      - "is_active"
+    formula: "custom:consistency_score_v1"
+    higher_is_better: true
+    cacheable: true
+    trendable: true
+    optional: false
+    ui:
+      sparkline: true
+      format: "score_100"
+
+  # ── Set-level metrics (computed after reconstruction) ─────────────────────
+
+  set_avg_pace:
+    display_name: "Set Avg Pace"
+    unit: "seconds/100m"
+    category: "set"
+    source_fields:
+      - "pace_per_100m"
+    formula: "pl.col('pace_per_100m').drop_nulls().mean()"
+    higher_is_better: false
+    cacheable: true
+    trendable: false
+    optional: false
+    ui:
+      sparkline: false
+      format: "pace"
+
+  set_median_swolf:
+    display_name: "Set Median SWOLF"
+    unit: "score"
+    category: "set"
+    source_fields:
+      - "swolf"
+    formula: "pl.col('swolf').drop_nulls().median()"
+    higher_is_better: false
+    cacheable: true
+    trendable: false
+    optional: false
+    ui:
+      sparkline: false
+      format: "score"

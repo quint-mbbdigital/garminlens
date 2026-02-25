@@ -1,0 +1,42 @@
+# Master unit conversion table.
+# All internal storage uses SI/canonical units (meters, seconds, bpm).
+# UI conversions happen at display time only — never stored in DB.
+# See docs/QUALITY_AND_NORMALIZATION.md, docs/ARCHITECTURE.md#cross-cutting
+config_version: "1.0"
+
+# ── Canonical internal units ──────────────────────────────────────────────────
+canonical_distance_unit: "meters"
+canonical_time_unit: "seconds"
+canonical_speed_unit: "meters_per_second"
+canonical_hr_unit: "bpm"
+
+# ── Numeric conversion factors ────────────────────────────────────────────────
+# Source: NIST / international definitions (exact values where defined).
+conversions:
+  yards_to_meters: 0.9144          # Exact: 1 yard = 0.9144 m (international)
+  meters_to_yards: 1.09361327759   # 1 / 0.9144
+  miles_to_meters: 1609.344        # Exact: 1 mile = 1609.344 m
+  kilometers_to_meters: 1000.0
+  feet_to_meters: 0.3048           # Exact: 1 foot = 0.3048 m
+  pounds_to_kilograms: 0.45359237  # Exact
+
+# ── Display format strings (UI only) ─────────────────────────────────────────
+# These are templates — actual formatting done in frontend (lib/utils.ts).
+# Backend uses these for CLI output and text exports only.
+display:
+  pace:
+    # Pace display formats — {min} and {sec} are filled by formatter
+    meters: "{min}:{sec}/100m"
+    yards: "{min}:{sec}/100y"
+  distance:
+    meters: "{value}m"
+    kilometers: "{value}km"
+    yards: "{value}y"
+    miles: "{value}mi"
+  duration:
+    short: "{min}:{sec}"       # e.g. "1:23:45" → "83:45"
+    long: "{hours}h {min}m"    # e.g. "1h 23m"
+  hr:
+    bpm: "{value} bpm"
+  stroke_count:
+    unit: "str"                # Abbreviation for "strokes"

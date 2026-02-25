@@ -1,0 +1,101 @@
+# Coaching lever definitions.
+# After each ingest, the CoachingEngine scores every lever and selects the
+# top 1–2 to present as the session's primary advice.
+# All weights, thresholds, and prescription templates live here — never in src/.
+# See docs/COACHING.md, src/backend/garminlens/analytics/coaching.py
+config_version: "1.0"
+
+levers:
+  # ── Form & Consistency ─────────────────────────────────────────────────────
+  form_consistency:
+    display_name: "Form & Consistency"
+    # Triggered when stroke count variance across same-stroke active lengths
+    # exceeds threshold standard deviations.
+    trigger_condition: "stroke_count_variance > threshold"
+    # Source: >2.5 std dev in stroke count signals sloppy mechanics, not just
+    # normal variation from fatigue or turns.
+    variance_threshold_std: 2.5
+    priority_weight: 1.0      # Highest priority — form is the root of most issues
+    # Template variables: {stroke_cap} = personal P25 stroke count,
+    # {distance} = main set distance in meters.
+    prescription_template: >
+      Keep strokes ≤ {stroke_cap} per length for all {distance}m blocks.
+      Focus on full extension before each pull.
+    # One-sentence post-swim summary shown in the coaching panel.
+    # Supports {dist_s} (e.g. "1500m") and {swolf_s} (e.g. "SWOLF 39") tokens.
+    summary_template: "Stroke consistency was the limiter in {dist_s} — {swolf_s} has room to improve with steadier mechanics."
+    evidence_metric: "strokes_per_length"
+    requires_hr: false
+
+  # ── Flow & Turns ───────────────────────────────────────────────────────────
+  flow_stoppage:
+    display_name: "Flow & Turns"
+    # Triggered when micro-stop rate (brief pauses at walls) exceeds threshold
+    # per km of active swimming.
+    trigger_condition: "stoppage_rate_per_km > threshold"
+    # Source: >8 stops/km in a typical training session indicates the swimmer is
+    # treating every wall as a rest rather than a transition.
+    stoppage_threshold_per_km: 8.0
+    priority_weight: 0.9
+    # Template variables: {rest_cap} = recommended max rest in seconds,
+    # {block_length} = continuous swim target in meters.
+    prescription_template: >
+      Cap rests to ≤ {rest_cap}s. Build one {block_length}m continuous block
+      with no more than a breath at each wall.
+    # Supports {dist_s} and {swolf_s} tokens.
+    summary_template: "Stoppage rate is elevated — {dist_s} had too many micro-breaks; build longer continuous blocks."
+    evidence_metric: "rest_seconds"
+    requires_hr: false
+
+  # ── Speed Mechanics ────────────────────────────────────────────────────────
+  speed_mechanics:
+    display_name: "Speed Mechanics"
+    # Triggered when pace is plateaued (< 2% improvement over 4 weeks) while
+    # strokes are already at personal minimum — more strokes won't help.
+    trigger_condition: "pace_plateau && strokes_at_personal_minimum"
+    priority_weight: 0.8
+    # Template variables: {drill_name} = selected drill from coaching_library.yaml.
+    prescription_template: >
+      Add {drill_name} to every session for 2 weeks. Goal: increase DPS by 5cm.
+    # Supports {dist_s} and {swolf_s} tokens.
+    summary_template: "SWOLF improvement has plateaued — technique work will unlock the next level."
+    evidence_metric: "pace_per_100m"
+    requires_hr: false
+
+  # ── Rest Creep ─────────────────────────────────────────────────────────────
+  rest_creep:
+    display_name: "Rest Creep"
+    # Triggered when average rest time in the second half of session is
+    # significantly higher than the first half.
+    trigger_condition: "rest_creep_seconds > threshold"
+    # Source: >10s of rest creep signals the swimmer cannot maintain the effort
+    # level and compensates by extending rests. Clear aerobic capacity signal.
+    rest_creep_threshold_seconds: 10
+    priority_weight: 0.7
+    # Template variables: {rest_cap} = recommended max rest per length.
+    prescription_template: >
+      Descending rest set: 8×50m starting at 30s rest, reducing by 5s each rep.
+      Cap maximum rest at {rest_cap}s in all main sets this week.
+    # Supports {dist_s} and {swolf_s} tokens.
+    summary_template: "Rest times grew across the session — cap rests earlier to build aerobic capacity."
+    evidence_metric: "rest_creep_seconds"
+    requires_hr: false
+
+  # ── Aerobic Base (HR drift) ────────────────────────────────────────────────
+  hr_drift:
+    display_name: "Aerobic Base"
+    # Triggered when HR rises significantly during steady-pace swimming
+    # (cardiac drift at constant pace = aerobic system stressed).
+    trigger_condition: "hr_drift_bpm_per_hour > threshold"
+    # Source: >8 bpm/hour drift at constant pace is a meaningful signal of
+    # limited aerobic capacity. Below 5 is excellent for trained swimmers.
+    drift_threshold_bpm_per_hour: 8.0
+    priority_weight: 0.6
+    # Template variables: {easy_distance} and {easy_pace} from session data.
+    prescription_template: >
+      Add {easy_distance}m of easy freestyle at {easy_pace} pace to build
+      aerobic base. Keep HR below zone 2 for the entire block.
+    # Supports {dist_s} and {swolf_s} tokens.
+    summary_template: "HR was elevated — {dist_s} challenged your aerobic base; easy volume will pay dividends."
+    evidence_metric: "hr_avg_bpm"
+    requires_hr: true          # Only fires if session has HR data

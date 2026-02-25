@@ -1,0 +1,90 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Dark instrument-panel theme (default) */
+    --background:        222 47% 7%;
+    --surface:           220 40% 13%;
+    --surface-elevated:  216 32% 20%;
+    --border:            216 32% 20%;
+    --text-primary:      210 40% 96%;
+    --text-secondary:    215 20% 65%;
+    --text-muted:        215 16% 34%;
+    --accent:            217 91% 60%;
+    --success:           142 71% 45%;
+    --warning:           38 92% 50%;
+    --error:             0 91% 71%;
+
+    /* Tooltip surface — distinct from --surface-elevated for readability */
+    --tooltip-bg:        215 30% 28%;
+    --tooltip-border:    215 30% 45%;
+
+    /* Stroke indicator (left-border width in LengthsTable) */
+    --stroke-indicator-width: 3px;
+
+    /* Motion tokens */
+    --duration-fast:     150ms;
+    --duration-base:     200ms;
+    --duration-slow:     250ms;
+    --ease-out:          cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-in:           cubic-bezier(0.4, 0, 1, 1);
+    --ease-standard:     cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  * { @apply border-border; }
+  body {
+    @apply bg-background text-text-primary;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+}
+
+/* Accessibility: disable all animations for users who prefer reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: hsl(var(--border)); border-radius: 3px; }
+
+/* Skeleton shimmer for loading states */
+@keyframes shimmer {
+  0%   { opacity: 0.4; }
+  50%  { opacity: 0.8; }
+  100% { opacity: 0.4; }
+}
+.skeleton {
+  animation: shimmer 1.4s var(--ease-standard, cubic-bezier(0.4, 0, 0.2, 1)) infinite;
+  background: hsl(var(--surface-elevated));
+  border-radius: 4px;
+}
+
+/* Content fade-in — used by ActivityDrawer on successful load */
+@keyframes fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+.animate-fade-in {
+  animation: fade-in var(--duration-base, 200ms) var(--ease-out, ease-out) forwards;
+}
+
+/* Sheet / Drawer animations (also used by globals) */
+@keyframes fade-out  { from { opacity: 1; } to { opacity: 0; } }
+@keyframes sheet-in  { from { transform: translateX(100%); } to { transform: translateX(0); } }
+@keyframes sheet-out { from { transform: translateX(0); } to { transform: translateX(100%); } }
+
+[data-sheet-content][data-state=open]   { animation: sheet-in  var(--duration-slow, 250ms) var(--ease-out, ease-out) forwards; }
+[data-sheet-content][data-state=closed] { animation: sheet-out var(--duration-base, 200ms) var(--ease-in, ease-in)  forwards; }
+[data-sheet-overlay][data-state=open]   { animation: fade-in   var(--duration-base, 200ms) var(--ease-out, ease-out) forwards; }
+[data-sheet-overlay][data-state=closed] { animation: fade-out  var(--duration-fast, 150ms) var(--ease-in, ease-in)  forwards; }
+
+/* Chart typography */
+.recharts-text { fill: hsl(var(--text-secondary)) !important; }
+.recharts-cartesian-axis-line,
+.recharts-cartesian-grid-horizontal line,
+.recharts-cartesian-grid-vertical line { stroke: hsl(var(--border)) !important; }

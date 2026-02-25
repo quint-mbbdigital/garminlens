@@ -1,0 +1,60 @@
+# Default swim experiment template — Karpathy-style weekly tracker.
+# Loaded dynamically by ExperimentEngine (not validated in ConfigModel).
+# See docs/EXPERIMENTS_AND_COMPARISON.md
+config_version: "1.0"
+
+id: default_swim_weekly
+display_name: "Weekly Swim Tracker"
+description: "Track key swim metrics week-over-week with session and efficiency targets."
+activity_type: swim
+
+# ── Date window ───────────────────────────────────────────────────────────────
+date_window:
+  type: rolling      # "rolling" (always current) or "fixed" (specific date range)
+  weeks: 8           # Display this many weeks of history in the experiment rows
+
+# ── Weekly targets ────────────────────────────────────────────────────────────
+# Keys must exactly match the metric IDs used in `scoring` below, PLUS the two
+# special per-week aggregates: sessions_per_week and min_distance_per_week_m.
+# null = no target (metric tracked but excluded from score calculation).
+targets:
+  sessions_per_week: 3               # At least 3 sessions per week
+  min_distance_per_week_m: 3000      # At least 3km total distance per week
+
+  # Per-session median targets (scored via _compute_score).
+  # Only higher-is-better metrics should have a target here; lower-is-better
+  # metrics (median_swolf, rest_creep_seconds) are excluded until directional
+  # scoring support is added.
+  consistency_score: 70              # Target 70/100 consistency score (higher = better)
+  active_distance_m: 1500            # Target median session distance of 1,500m (higher = better)
+  median_swolf: null                 # lower-is-better — set when you know your baseline
+  rest_creep_seconds: null           # lower-is-better — excluded from score
+
+# ── Scoring weights (must sum to 1.0) ─────────────────────────────────────────
+# Only metrics whose target key (above) is non-null will contribute to the score.
+# The score engine normalises to the weight of configured metrics, so you can
+# set any subset to null without changing the meaning of the other weights.
+scoring:
+  consistency_score: 0.35
+  active_distance_m: 0.25
+  median_swolf: 0.25
+  rest_creep_seconds: 0.15
+
+# ── Display options ────────────────────────────────────────────────────────────
+display:
+  show_today_highlight: true
+  show_progress_bars: true
+  highlight_color: "#3b82f6"    # Must reference a valid hex color or theme token
+  columns:
+    - metric_id: "active_distance_m"
+      label: "Distance"
+      format: "distance"
+    - metric_id: "median_swolf"
+      label: "SWOLF"
+      format: "score"
+    - metric_id: "median_pace_per_100m"
+      label: "Pace"
+      format: "pace"
+    - metric_id: "consistency_score"
+      label: "Consistency"
+      format: "score_100"

@@ -1,0 +1,43 @@
+# Activity type definitions
+# Each key is the canonical activity_type string used everywhere in the system.
+# Adding a new sport = add a new key here + create config/metrics/{new}.yaml.
+# Core code in src/ never references sport names directly.
+# See docs/CONFIGURATION.md#activities, docs/DATA_MODEL.md
+config_version: "1.0"
+
+activities:
+  swim:
+    display_name: "Swim"
+    icon: "🏊"
+    # DuckDB table names for this activity type
+    primary_table: "activities"       # Shared across all types
+    length_table: "lengths_swim"      # Per-length fact table
+    set_table: "sets_swim"            # Reconstructed sets
+    supports_lengths: true            # Has per-length records (FIT length messages)
+    supports_hr: true                 # Watch may record HR during this activity
+    supports_gps: false               # Pool swimming has no GPS
+    default_pool_length_m: 25.0       # Used when pool inference fails
+    # FIT file sport field values that map to this activity type.
+    # Source: Garmin FIT SDK sport enumeration.
+    fit_sport_type: "swimming"
+    fit_sub_sport_types:
+      - "lap_swimming"
+      - "open_water"
+
+  run:
+    display_name: "Run"
+    icon: "🏃"
+    primary_table: "activities"       # Session record shared with all types
+    length_table: null                # No per-length table — GPS track, not pool laps
+    set_table: null                   # No set reconstruction for running
+    supports_lengths: false           # FIT record messages, not length messages
+    supports_hr: true
+    supports_gps: true
+    # FIT file sport field values that map to this activity type.
+    fit_sport_type: "running"
+    fit_sub_sport_types:
+      - "generic"
+      - "street"
+      - "trail"
+      - "track"
+      - "treadmill"

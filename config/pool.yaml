@@ -1,0 +1,69 @@
+# Pool length detection and normalization rules.
+# All internal values in meters (SI canonical units).
+# See docs/QUALITY_AND_NORMALIZATION.md, docs/INGESTION.md
+config_version: "1.0"
+
+# ── Known pool lengths ────────────────────────────────────────────────────────
+# Ordered by likelihood — most common pools first.
+# tolerance_m: accept a detected pool_length within ±tolerance_m of meters.
+# Source: FINA regulations + common US/UK/AU facility standards.
+known_pool_lengths:
+  - name: "Short Course Meters (25m)"
+    meters: 25.0
+    yards: 27.34
+    fit_pool_length_m: 25.0
+    tolerance_m: 0.20
+    unit_hint: "meters"
+
+  - name: "Short Course Yards (25y)"
+    meters: 22.86          # 25 * 0.9144
+    yards: 25.0
+    fit_pool_length_m: 22.86
+    tolerance_m: 0.20
+    unit_hint: "yards"
+
+  - name: "Long Course Meters (50m)"
+    meters: 50.0
+    yards: 54.68
+    fit_pool_length_m: 50.0
+    tolerance_m: 0.30
+    unit_hint: "meters"
+
+  - name: "Short Course Meters (33.3m)"
+    meters: 33.33
+    yards: null
+    fit_pool_length_m: 33.33
+    tolerance_m: 0.20
+    unit_hint: "meters"
+
+  - name: "Short Course Meters (20m)"
+    meters: 20.0
+    yards: null
+    fit_pool_length_m: 20.0
+    tolerance_m: 0.15
+    unit_hint: "meters"
+
+# ── Inference settings ────────────────────────────────────────────────────────
+# If detection confidence falls below this, store a quality flag.
+# Source: empirical testing — below 80% the wrong pool length causes ~5% metric error.
+pool_confidence_threshold: 0.80
+
+# How Garmin encodes pool_length in the FIT session message.
+# "meters": value is already in meters (Garmin FIT protocol standard).
+# "centimeters": divide by 100 (older firmware quirk).
+fit_pool_length_unit: "meters"
+
+# Fallback pool length when inference fails entirely (stored with low confidence flag).
+default_fallback_pool_length_m: 25.0
+
+# ── Garmin device quirks ──────────────────────────────────────────────────────
+# Some devices report pool_length slightly off due to firmware rounding.
+# These device_id prefixes trigger extra tolerance during inference.
+# device_id is stored in activities.device_id (from FIT file_id message).
+device_quirks:
+  # Fenix 5 series: pool_length sometimes rounded to nearest 5cm
+  - device_id_prefix: "fenix5"
+    extra_tolerance_m: 0.10
+  # Fenix 6 series
+  - device_id_prefix: "fenix6"
+    extra_tolerance_m: 0.05

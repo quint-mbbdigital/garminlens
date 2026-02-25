@@ -1,0 +1,56 @@
+# Analytics configuration — rolling windows, frontier axes, consistency scoring.
+# See docs/ANALYTICS.md, docs/EXPERIMENTS_AND_COMPARISON.md
+config_version: "1.0"
+
+# ── Rolling trend windows ─────────────────────────────────────────────────────
+# Values in days. Used by TrendsComputer in src/backend/garminlens/analytics/trends.py.
+rolling_windows:
+  short: 7
+  medium: 14
+  long: 28
+  default: 28    # Used when no explicit window is requested
+
+# ── Efficiency frontier ───────────────────────────────────────────────────────
+# Axes reference metric IDs defined in config/metrics/swim.yaml.
+# The frontier plots pace vs strokes to show the Pareto-optimal zone.
+efficiency_frontier:
+  x_axis_metric: "pace_per_100m"
+  y_axis_metric: "strokes_per_length"
+  pareto_highlight: true   # Color-code Pareto-optimal points
+
+# ── Consistency scoring weights ───────────────────────────────────────────────
+# Must sum to 1.0. Each weight controls how much that variance metric contributes
+# to the session "messiness score" (lower = more consistent).
+# Source: subjective weighting based on coaching importance of each factor.
+consistency:
+  pace_variance_weight: 0.40
+  stroke_count_variance_weight: 0.35
+  rest_time_variance_weight: 0.25
+  # IQR multiplier for outlier removal before computing variances.
+  # 1.5 = standard box-plot rule; 2.5 = more lenient.
+  iqr_multiplier: 1.5
+  # CV threshold at which consistency score hits 0.
+  # 0.40 = 40% coefficient of variation; typical mixed sessions score 55–70.
+  max_cv_threshold: 0.40
+
+# ── Change-point detection ────────────────────────────────────────────────────
+# Detects when a metric trend meaningfully shifts (e.g. SWOLF improvement plateau).
+# algorithm: "cusum" (faster, simpler) or "bayesian" (uncertainty-aware, slower)
+change_point:
+  algorithm: "cusum"
+  # CUSUM: cumulative sum threshold before declaring a change point.
+  # Higher = less sensitive. Source: empirical testing on 50-session datasets.
+  cusum_threshold: 4.0
+  # Minimum number of sessions in a segment before it's considered stable.
+  min_segment_size: 5
+
+# ── Bayesian trend settings ───────────────────────────────────────────────────
+# Used when change_point.algorithm = "bayesian".
+bayesian:
+  prior_mean_scale: 0.1       # Relative scale of prior vs observed data
+  prior_std_scale: 1.0        # Prior uncertainty width
+  uncertainty_quantiles:      # Output confidence bands at these quantiles
+    - 0.10
+    - 0.25
+    - 0.75
+    - 0.90

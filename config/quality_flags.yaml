@@ -1,0 +1,15 @@
+config_version: "1.0"
+
+# Severity mapping for known quality flag names.
+# Used by GET /analytics/quality to enrich flag summaries for the UI.
+# Unknown flag names default to "medium" in the API layer.
+# Severity values: "high" | "medium" | "low"
+flag_severity:
+  low_speed_implausibility: high
+  implausible_swolf: high
+  gps_dropout: medium
+  hr_data_gap: low
+  missing_stroke_type: low
+  mixed_stroke_session: low
+  pool_confidence_low: medium
+  timezone_mismatch: low

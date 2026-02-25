@@ -1,0 +1,85 @@
+# Technique drill library, tagged by problem signature.
+# When CoachingEngine selects a lever, it looks up drills matching that
+# lever's problem_signatures to generate a concrete prescription.
+# See docs/COACHING.md, config/heuristics/coaching_levers.yaml
+config_version: "1.0"
+
+drills:
+  catch_up:
+    display_name: "Catch-Up Drill"
+    # problem_signatures must match lever names in coaching_levers.yaml
+    problem_signatures:
+      - "form_consistency"
+      - "speed_mechanics"
+    # What metric this drill aims to improve
+    target_metric: "dps_m"
+    target_direction: "increase"   # increase | decrease | maintain
+    instructions: >
+      Touch hands at full extension before beginning the next pull.
+      Forces a complete catch and maximises DPS. Do 4×50m concentrating
+      on the pause at the front before pulling.
+    suggested_reps: 4
+    suggested_distance_m: 50
+
+  fingertip_drag:
+    display_name: "Fingertip Drag"
+    problem_signatures:
+      - "form_consistency"
+    target_metric: "strokes_per_length"
+    target_direction: "decrease"
+    instructions: >
+      Drag fingertips along the water surface during recovery.
+      Corrects a wide, crossing recovery. Do 4×25m focusing on elbow height.
+    suggested_reps: 4
+    suggested_distance_m: 25
+
+  fist_drill:
+    display_name: "Fist Drill"
+    problem_signatures:
+      - "speed_mechanics"
+    target_metric: "dps_m"
+    target_direction: "increase"
+    instructions: >
+      Swim with closed fists for the entire length.
+      Removes hand area to train forearm/elbow catch mechanics. Do 4×25m.
+    suggested_reps: 4
+    suggested_distance_m: 25
+
+  descending_rest:
+    display_name: "Descending Rest Set"
+    problem_signatures:
+      - "rest_creep"
+      - "flow_stoppage"
+    target_metric: "rest_creep_seconds"
+    target_direction: "decrease"
+    instructions: >
+      8×50m with rest starting at 30s, decreasing by 5s each rep.
+      Forces aerobic efficiency under increasing pressure.
+      If you can't make the interval, hold the last achievable rest for remaining reps.
+    suggested_reps: 8
+    suggested_distance_m: 50
+
+  broken_swim:
+    display_name: "Broken Swim"
+    problem_signatures:
+      - "speed_mechanics"
+      - "form_consistency"
+    target_metric: "pace_per_100m"
+    target_direction: "decrease"
+    instructions: >
+      Swim a target distance (e.g. 400m) broken into 4×100m with 10s rest.
+      Focus on maintaining stroke count through each 100. Track total time.
+    suggested_reps: 4
+    suggested_distance_m: 100
+
+  silent_swim:
+    display_name: "Silent Entry Drill"
+    problem_signatures:
+      - "form_consistency"
+    target_metric: "strokes_per_length"
+    target_direction: "decrease"
+    instructions: >
+      Enter hand as silently as possible — no splash. Forces correct
+      hand entry angle. Do 4×25m alternating normal and silent entry lengths.
+    suggested_reps: 4
+    suggested_distance_m: 25

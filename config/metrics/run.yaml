@@ -1,0 +1,58 @@
+# Running-specific session metrics.
+# Computed directly from the activities table row (no per-length data exists for runs).
+# source_fields reference activities table columns: duration_seconds, distance_m, avg_hr_bpm.
+# The activities-row DataFrame is constructed by MetricEngine._load_activity_row().
+# See docs/METRICS.md, docs/CONFIGURATION.md#metrics
+config_version: "1.0"
+
+metrics:
+  run_pace_per_km:
+    display_name: "Pace"
+    unit: "seconds/km"
+    category: "session"
+    source_fields:
+      - "duration_seconds"
+      - "distance_m"
+    # Elapsed pace: total time ÷ total distance × 1000 → seconds per km
+    formula: "pl.col('duration_seconds').first() / pl.col('distance_m').first() * 1000.0"
+    higher_is_better: false
+    cacheable: true
+    trendable: true
+    optional: true          # Skip gracefully if distance_m is null/zero
+    ui:
+      sparkline: true
+      format: "pace"
+
+  run_duration_seconds:
+    display_name: "Duration"
+    unit: "seconds"
+    category: "session"
+    # Activities table stores duration_seconds directly (not time_seconds like lengths).
+    # common.yaml duration_seconds uses pl.col('time_seconds') — wrong column for runs.
+    source_fields:
+      - "duration_seconds"
+    formula: "pl.col('duration_seconds').first()"
+    higher_is_better: null
+    cacheable: true
+    trendable: false
+    optional: true
+    ui:
+      sparkline: false
+      format: "duration"
+
+  run_avg_hr_bpm:
+    display_name: "Avg HR"
+    unit: "bpm"
+    category: "session"
+    # avg_hr_bpm is loaded by MetricEngine._load_activity_row() from AVG(hr_bpm) in hr_samples.
+    # Distinct from hr_avg_bpm (per-length average) used by common.yaml swim path.
+    source_fields:
+      - "avg_hr_bpm"
+    formula: "pl.col('avg_hr_bpm').first()"
+    higher_is_better: null
+    cacheable: true
+    trendable: true
+    optional: true          # Not all runs have HR samples
+    ui:
+      sparkline: false
+      format: "bpm"

@@ -1,0 +1,74 @@
+# Quality gate thresholds for incoming data.
+# All hard failures quarantine the activity; soft flags are stored in
+# activities.metadata.quality_flags and shown in the UI health dashboard.
+# See docs/QUALITY_AND_NORMALIZATION.md
+config_version: "1.0"
+
+# ── Hard failures (reject + quarantine) ───────────────────────────────────────
+# These values are physically or logically impossible. Any activity with
+# lengths violating these thresholds is moved to data/quarantine/.
+hard_failures:
+  # World record 100m freestyle ≈ 46s → 46s/100m. 20s/100m is impossible.
+  min_pace_seconds_per_100m: 20
+
+  # 10 min/100m = 600s — very slow but possible for recovery or drill.
+  # Above this is more likely a recording error than actual swimming.
+  max_pace_seconds_per_100m: 600
+
+  # Negative or zero distance is a FIT parser failure.
+  min_distance_m: 0.0
+
+  # >80 strokes per 25m length is impossible for any technique.
+  max_stroke_count_per_length: 80
+
+  # Stroke count of 0 on an "active" length is a Garmin firmware quirk
+  # (push-off or accelerometer blind spot) — allowed here, flagged as soft warning.
+  min_stroke_count_per_length: 0
+
+  # Absolute floor on active-length duration, independent of pool size.
+  # World record for 25y freestyle is ~8.5s; 5.0s is physically impossible
+  # for any standard pool length under any stroke.
+  # This catches phantom lap-button presses and synthetic data generation bugs
+  # without needing pool_length (which isn't available pre-normalization).
+  # Matches the soft-flag threshold (min_active_length_seconds) so anything
+  # below 5.0s is a hard failure rather than just a warning.
+  min_active_length_time_seconds: 5.0
+
+# ── Soft flags (warn, do not reject) ─────────────────────────────────────────
+# These generate entries in activities.metadata.quality_flags but the activity
+# is still ingested and all metrics are computed.
+soft_flags:
+
+  # Pool inference: if confidence score from pool.yaml logic falls below this,
+  # the activity is flagged for manual review.
+  pool_confidence_below: 0.80
+
+  # Outlier detection: flag any metric value more than N×IQR above Q3.
+  # Applied to: pace_per_100m, swolf, strokes_per_length within a session.
+  # Source: 2.5 IQR is more lenient than the standard 1.5 box-plot rule —
+  # swimmers legitimately vary more than, say, runners.
+  outlier_iqr_multiplier: 2.5
+
+  # Overlapping sessions: if two activities share the same start_ts but
+  # have different raw_fit_hash values, one is likely a duplicate export.
+  overlap_detection_enabled: true
+
+  # Mixed stroke types: flag if >25% of active lengths have a stroke type
+  # that differs from the session majority, without an explicit drill flag.
+  mixed_stroke_pct_threshold: 0.25
+
+  # Garmin quirk: very short "active" lengths (< 5s) are often push-off
+  # artifacts where the watch started recording before the swimmer pushed off.
+  min_active_length_seconds: 5.0
+
+  # HR bounds: flag if any HR sample is outside physiological range.
+  max_hr_bpm: 220         # Theoretical maximum (220 - age, but 220 is safe upper bound)
+  min_hr_bpm: 30          # Below 30 is almost certainly a sensor drop-out
+
+  # HR spike: flag if HR jumps more than this many bpm in a single sample.
+  # Source: >40 bpm/sample is almost always a sensor artifact, not physiology.
+  hr_spike_bpm_threshold: 40
+
+  # Timezone mismatch: flag if the device timezone (inferred from local time
+  # fields in FIT) doesn't match the expected session timezone.
+  timezone_mismatch_check_enabled: true

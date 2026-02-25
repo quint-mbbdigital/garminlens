@@ -1,0 +1,39 @@
+# GarminLens — Global Configuration
+# See docs/CONFIGURATION.md for full schema reference.
+# All user-local overrides go in config/local.yaml (git-ignored).
+config_version: "1.0"
+
+# ── Active sports ─────────────────────────────────────────────────────────────
+# Must match keys in activities.yaml. Add "run" or "bike" here when ready.
+enabled_activities:
+  - swim
+  - run
+
+default_activity: swim
+
+# ── Storage paths ─────────────────────────────────────────────────────────────
+# Relative paths are resolved against the project root (parent of config/).
+# Override with GARMINLENS_DATA_DIR env var.
+data_directory: "data"
+raw_vault_directory: "data/raw_vault"
+quarantine_directory: "data/quarantine"
+migrations_directory: "data/migrations"
+
+# ── Logging ───────────────────────────────────────────────────────────────────
+# log_level: DEBUG | INFO | WARNING | ERROR
+# log_format: console (colored dev output) | json (structured production output)
+log_level: INFO
+log_format: console
+
+# ── Watched folder (auto-ingest) ──────────────────────────────────────────────
+# Set to a path (e.g. "~/Downloads") to auto-ingest .fit/.zip files dropped there.
+# null = disabled. Override in local.yaml.
+watched_folder_path: null
+
+# ── FastAPI server ────────────────────────────────────────────────────────────
+# Local-only by design — never expose to the public internet.
+api_host: "127.0.0.1"
+api_port: 8000
+api_cors_origins:
+  - "http://localhost:3000"
+  - "http://127.0.0.1:3000"

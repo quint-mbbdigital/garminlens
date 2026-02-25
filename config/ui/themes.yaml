@@ -1,0 +1,70 @@
+# Theme definitions — dark instrument-panel aesthetic by default.
+# CSS variable names correspond to Tailwind CSS custom properties.
+# The active_theme key is served to the frontend via GET /config/ui-tokens.
+# See docs/VISUALIZATIONS.md#visual-design-rules
+config_version: "1.0"
+
+active_theme: dark
+
+themes:
+  dark:
+    display_name: "Instrument Panel"
+    # Background layers (innermost = elevated surface)
+    background: "#0f172a"         # slate-950 — page background
+    surface: "#1e293b"            # slate-800 — cards, panels
+    surface_elevated: "#334155"   # slate-700 — modals, tooltips, dropdowns
+    border: "#334155"             # slate-700
+    # Text
+    text_primary: "#f1f5f9"       # slate-100
+    text_secondary: "#94a3b8"     # slate-400
+    text_muted: "#475569"         # slate-600
+    # Accents
+    accent: "#3b82f6"             # blue-500
+    accent_muted: "#1d4ed8"       # blue-700
+    success: "#22c55e"            # green-500
+    warning: "#f59e0b"            # amber-500
+    error: "#ef4444"              # red-500
+    # Chart-specific
+    chart:
+      grid_color: "#1e293b"       # Very subtle grid lines
+      axis_color: "#475569"       # Muted axis labels
+      # Ordered color sequence for multi-series charts (Recharts)
+      series_colors:
+        - "#3b82f6"               # blue-500
+        - "#10b981"               # emerald-500
+        - "#f59e0b"               # amber-500
+        - "#8b5cf6"               # violet-500
+        - "#ec4899"               # pink-500
+        - "#ef4444"               # red-500
+        - "#06b6d4"               # cyan-500
+      # Median/IQR ribbon
+      ribbon_fill: "#3b82f620"    # blue-500 at 12% opacity
+      ribbon_stroke: "#3b82f660"  # blue-500 at 37% opacity
+
+  light:
+    display_name: "Light"
+    background: "#ffffff"
+    surface: "#f8fafc"
+    surface_elevated: "#f1f5f9"
+    border: "#e2e8f0"
+    text_primary: "#0f172a"
+    text_secondary: "#475569"
+    text_muted: "#94a3b8"
+    accent: "#2563eb"
+    accent_muted: "#93c5fd"
+    success: "#16a34a"
+    warning: "#d97706"
+    error: "#dc2626"
+    chart:
+      grid_color: "#f1f5f9"
+      axis_color: "#94a3b8"
+      series_colors:
+        - "#2563eb"
+        - "#059669"
+        - "#d97706"
+        - "#7c3aed"
+        - "#db2777"
+        - "#dc2626"
+        - "#0891b2"
+      ribbon_fill: "#2563eb20"
+      ribbon_stroke: "#2563eb60"

@@ -1,0 +1,58 @@
+# ── Python ──────────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.eggs/
+*.egg
+.venv*/
+venv/
+env/
+.env
+*.zip
+
+# ── DuckDB / Data ────────────────────────────────────────────────────────────
+data/*.db
+data/*.db.wal
+data/raw_vault/
+data/quarantine/
+# Keep directory structure but not contents
+!data/.gitkeep
+!data/raw_vault/.gitkeep
+!data/quarantine/.gitkeep
+
+# ── Config overrides (user-local, never committed) ───────────────────────────
+config/local.yaml
+
+# ── Claude Code (local settings only; commands/ and skills/ are committed) ───
+.claude/settings.local.json
+
+# ── Node / Frontend ──────────────────────────────────────────────────────────
+node_modules/
+.next/
+.turbo/
+*.tsbuildinfo
+# Next.js local env overrides
+.env.local
+.env.*.local
+
+# ── Logs ─────────────────────────────────────────────────────────────────────
+*.log
+logs/
+
+# ── OS ───────────────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+
+# ── IDE ──────────────────────────────────────────────────────────────────────
+.vscode/settings.json
+.idea/
+*.swp
+*.swo
+
+# ── Testing ──────────────────────────────────────────────────────────────────
+.pytest_cache/
+.coverage
+htmlcov/
