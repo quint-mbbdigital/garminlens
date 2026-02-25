@@ -1,9 +1,10 @@
 "use client";
 import { useState, useEffect, useCallback } from "react";
 import type {
-  Activity, CoachingCritique, DashboardMetric, Defaults, ExperimentWeekRow,
-  Notification, PRRecord, QualityDashboardResponse, ScoreDisplayThresholds,
-  Streak, TrendSeries, UITokens,
+  Activity, ClusterResponse, CoachingCritique, DashboardMetric, Defaults,
+  ExperimentSummary, ExperimentWeekRow,
+  MetricCatalogEntry, Notification, PRRecord, QualityDashboardResponse,
+  ScoreDisplayThresholds, Streak, TrendSeries, UITokens,
 } from "@/lib/types";
 import { ExperimentRows } from "@/components/dashboard/ExperimentRows";
 import { TrendLens } from "@/components/dashboard/TrendLens";
@@ -35,6 +36,14 @@ interface Props {
   scoreThresholds?: ScoreDisplayThresholds;
   /** Aggregated quality flag report from GET /analytics/quality. */
   quality?: QualityDashboardResponse;
+  /** Metric catalog from GET /config/metrics for CommandPalette "Metrics" group. */
+  metricCatalog?: MetricCatalogEntry[];
+  /** Session style clusters from GET /analytics/clusters — null when insufficient data. */
+  clusters?: ClusterResponse | null;
+  /** All available experiment templates for the experiment selector. */
+  experiments?: ExperimentSummary[];
+  /** Activity type for experiment weeks refetch. */
+  activityType?: string;
 }
 
 export function ThreeLensDashboard({
@@ -51,6 +60,10 @@ export function ThreeLensDashboard({
   uiTokens,
   scoreThresholds,
   quality,
+  metricCatalog,
+  clusters,
+  experiments = [],
+  activityType = "swim",
 }: Props) {
   const {
     openPalette,
@@ -219,6 +232,8 @@ export function ThreeLensDashboard({
             selectedWeek={selectedWeek}
             onSelectWeek={handleSelectWeek}
             scoreThresholds={scoreThresholds}
+            availableExperiments={experiments}
+            activityType={activityType}
           />
         </aside>
 
@@ -232,6 +247,7 @@ export function ThreeLensDashboard({
             onClearWeek={() => setSelectedWeek(null)}
             dashboardMetrics={dashboardMetrics}
             activityTypeTokens={uiTokens.activityTypeTokens}
+            clusters={clusters}
             focusedIdx={focusedIdx}
             onFocusedIdxChange={setFocusedIdx}
           />
@@ -252,7 +268,7 @@ export function ThreeLensDashboard({
 
       <ActivityFooter activities={activities} onNavigate={(id) => openDrawer(id)} />
 
-      <CommandPalette activities={activities} activityTypeTokens={uiTokens.activityTypeTokens} />
+      <CommandPalette activities={activities} activityTypeTokens={uiTokens.activityTypeTokens} metricCatalog={metricCatalog} />
 
       {/* Activity drawer — slide-in panel, mounted outside the grid */}
       <ActivityDrawer uiTokens={uiTokens} allActivities={activities} />

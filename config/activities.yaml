@@ -41,3 +41,22 @@ activities:
       - "trail"
       - "track"
       - "treadmill"
+
+  bike:
+    display_name: "Bike"
+    icon: "🚴"
+    primary_table: "activities"       # Session record shared with all types
+    length_table: null                # No per-length table — GPS track with record messages
+    set_table: null                   # No set reconstruction for cycling
+    supports_lengths: false           # FIT record messages, not length messages
+    supports_hr: true
+    supports_gps: true
+    # FIT file sport field values that map to this activity type.
+    # Source: Garmin FIT SDK sport enumeration.
+    fit_sport_type: "cycling"
+    fit_sub_sport_types:
+      - "generic"
+      - "road"
+      - "mountain"
+      - "indoor_cycling"
+      - "virtual_activity"

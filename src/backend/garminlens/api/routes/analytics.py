@@ -1,4 +1,4 @@
-"""GET /analytics/trends, /analytics/prs, /analytics/streak, /analytics/compare, /analytics/quality"""
+"""GET /analytics/trends, /analytics/prs, /analytics/streak, /analytics/compare, /analytics/quality, /analytics/clusters"""
 from __future__ import annotations
 import json
 from collections import defaultdict
@@ -7,6 +7,7 @@ from garminlens.api.schemas import (
     TrendSeriesResponse, TrendPointResponse, PRRecordResponse, StreakResponse,
     CompareResponse, MetricDiffEntryResponse,
     QualityDashboardResponse, QualityFlagSummaryResponse,
+    ClusterResponse,
 )
 from garminlens.analytics import TrendsComputer, PRTracker
 
@@ -26,7 +27,7 @@ def get_trends(
             metric_id=s.metric_id,
             display_name=s.display_name,
             unit=s.unit,
-            points=[TrendPointResponse(date=p.date, value=p.value, activity_id=p.activity_id) for p in s.points],
+            points=[TrendPointResponse(date=p.date, value=p.value, activity_id=p.activity_id, ci_lower=p.ci_lower, ci_upper=p.ci_upper) for p in s.points],
             rolling_7d=s.rolling_7d,
             rolling_14d=s.rolling_14d,
             rolling_28d=s.rolling_28d,
@@ -50,7 +51,7 @@ def get_trend_for_metric(
         metric_id=s.metric_id,
         display_name=s.display_name,
         unit=s.unit,
-        points=[TrendPointResponse(date=p.date, value=p.value, activity_id=p.activity_id) for p in s.points],
+        points=[TrendPointResponse(date=p.date, value=p.value, activity_id=p.activity_id, ci_lower=p.ci_lower, ci_upper=p.ci_upper) for p in s.points],
         rolling_7d=s.rolling_7d,
         rolling_14d=s.rolling_14d,
         rolling_28d=s.rolling_28d,
@@ -250,4 +251,30 @@ def get_quality_dashboard(
         total_activities=total_activities,
         activities_with_flags=len(activities_with_flags),
         flag_summaries=flag_summaries,
+    )
+
+
+@router.get("/clusters", response_model=ClusterResponse)
+def get_clusters(
+    request: Request,
+    activity_type: str = Query("swim"),
+) -> ClusterResponse:
+    """
+    Cluster sessions by style using weighted k-means on computed session metrics.
+
+    Returns an empty response when clustering is disabled or there are insufficient
+    sessions (fewer than config.analytics.clustering.min_sessions_to_cluster).
+    """
+    from garminlens.analytics.clustering import SessionClusterer
+
+    clusterer = SessionClusterer(
+        request.app.state.conn.cursor(), request.app.state.config
+    )
+    result = clusterer.compute_clusters(activity_type)
+    if result is None:
+        return ClusterResponse()
+    return ClusterResponse(
+        cluster_map=result.cluster_map,
+        cluster_labels=result.cluster_labels,
+        cluster_colors=result.cluster_colors,
     )

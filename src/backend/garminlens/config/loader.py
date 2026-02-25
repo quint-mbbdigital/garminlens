@@ -29,6 +29,7 @@ from garminlens.config.models import (
     CoachingLeversConfig,
     ConfigModel,
     DefaultsConfig,
+    IngestConfig,
     MainConfig,
     MetricConfig,
     MetricFileConfig,
@@ -253,6 +254,15 @@ def load_config(config_dir: Path | None = None) -> ConfigModel:
     else:
         quality_flags_config = QualityFlagSeverityConfig()
 
+    # Ingest config — optional file, defaults to disabled email ingest if absent
+    ingest_yaml_path = config_dir / "ingest.yaml"
+    if ingest_yaml_path.exists():
+        ingest_config: IngestConfig = _load_and_validate(
+            config_dir, "ingest.yaml", IngestConfig
+        )
+    else:
+        ingest_config = IngestConfig()
+
     merged_metrics = _load_and_merge_all_metrics(config_dir)
 
     # Build the top-level ConfigModel — cross-file validation runs here
@@ -271,6 +281,7 @@ def load_config(config_dir: Path | None = None) -> ConfigModel:
             ui_labels=ui_labels_config,
             ui_themes=ui_themes_config,
             analytics=analytics_config,
+            ingest_config=ingest_config,
             metrics=merged_metrics,
         )
     except ValidationError as validation_error:

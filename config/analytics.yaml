@@ -54,3 +54,25 @@ bayesian:
     - 0.25
     - 0.75
     - 0.90
+
+# ── Session style clustering ──────────────────────────────────────────────────
+# Groups sessions into k style clusters using weighted k-means on session metrics.
+# Requires at least min_sessions_to_cluster activities with all feature metrics.
+# See docs/OPTIONAL_FEATURES_PLAN.md §Phase O4.
+clustering:
+  enabled: true
+  n_clusters: 3                  # Number of style clusters
+  feature_weights:
+    median_swolf: 1.0            # SWOLF is the primary technique signal
+    median_pace_per_100m: 1.0    # Pace differentiates speed-focused vs easy sessions
+    consistency_score: 0.5       # Consistency distinguishes drill work from race efforts
+    session_duration_seconds: 0.3  # Volume differentiates short quality vs long aerobic
+  min_sessions_to_cluster: 6    # Don't cluster until enough historical data
+  cluster_labels:
+    - "High Effort"
+    - "Technical Work"
+    - "Aerobic Base"
+  cluster_colors:
+    - "#3b82f6"   # blue — high effort / speed
+    - "#10b981"   # green — technical / drill
+    - "#f59e0b"   # amber — aerobic / volume

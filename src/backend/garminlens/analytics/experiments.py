@@ -96,6 +96,65 @@ class ExperimentEngine:
 
         return experiments
 
+    def create_from_template(
+        self,
+        template_id: str,
+        start_date: date | None = None,
+        custom_id: str | None = None,
+    ) -> Path:
+        """
+        Instantiate a new experiment YAML from an existing template.
+
+        Copies the template YAML to a new file in the same templates directory,
+        assigning a unique ID and optionally anchoring the date window.
+
+        Args:
+            template_id: id field of an existing experiment template.
+            start_date: Optional fixed start date. If provided, date_window.type
+                        is set to "fixed" with calculated end_date.
+            custom_id: Override the generated experiment id. Defaults to
+                       f"{template_id}_{start_date or today}".
+
+        Returns:
+            Path to the newly created YAML file.
+
+        Raises:
+            ValueError: If template_id is not found.
+        """
+        experiments = self.load_experiments()
+        source = next((e for e in experiments if e.id == template_id), None)
+        if source is None:
+            raise ValueError(f"Template {template_id!r} not found. Available: {[e.id for e in experiments]}")
+
+        today = date.today()
+        anchor = start_date or today
+        new_id = custom_id or f"{template_id}_{anchor.strftime('%Y%m%d')}"
+
+        # Build the new YAML content
+        raw: dict[str, Any] = {
+            "config_version": "1.0",
+            "id": new_id,
+            "display_name": f"{source.display_name} ({anchor.strftime('%b %Y')})",
+            "description": source.description,
+            "activity_type": source.activity_type,
+            "date_window": {
+                "type": "fixed",
+                "weeks": source.weeks_to_show,
+                "start_date": str(anchor),
+                "end_date": str(anchor + timedelta(weeks=source.weeks_to_show)),
+            },
+            "targets": source.targets,
+            "scoring": source.scoring,
+            "display": source.display,
+        }
+
+        out_path = self._templates_dir / f"{new_id}.yaml"
+        with out_path.open("w") as f:
+            yaml.dump(raw, f, sort_keys=False, allow_unicode=True)
+
+        logger.info(f"Created experiment from template {template_id!r} → {out_path.name}")
+        return out_path
+
     def get_weekly_rows(
         self,
         experiment_id: str,

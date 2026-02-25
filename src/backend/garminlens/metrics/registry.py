@@ -106,6 +106,8 @@ class MetricRegistry:
         self.register_udf("rest_creep_v1", _compute_rest_creep_v1)
         self.register_udf("stroke_mix_v1", _compute_stroke_mix_v1)
         self.register_udf("consistency_score_v1", _compute_consistency_score_v1)
+        self.register_udf("hr_pace_coupling_v1", _compute_hr_pace_coupling_v1)
+        self.register_udf("hr_drift_rate_v1", _compute_hr_drift_rate_v1)
 
 
 # ── Built-in UDF implementations ──────────────────────────────────────────────
@@ -211,3 +213,15 @@ def _compute_consistency_score_v1(df: pl.DataFrame, config: ConfigModel) -> floa
     max_cv = config.analytics.consistency.max_cv_threshold
     score = max(0.0, min(100.0, 100.0 * (1.0 - weighted_cv / max_cv)))
     return round(score, 1)
+
+
+def _compute_hr_pace_coupling_v1(df: pl.DataFrame, config: ConfigModel) -> float | None:
+    """Wrapper for HR–pace Pearson r computation. See analytics/hr_analysis.py."""
+    from garminlens.analytics.hr_analysis import compute_hr_pace_coupling
+    return compute_hr_pace_coupling(df, config)
+
+
+def _compute_hr_drift_rate_v1(df: pl.DataFrame, config: ConfigModel) -> float | None:
+    """Wrapper for cardiac drift OLS slope. See analytics/hr_analysis.py."""
+    from garminlens.analytics.hr_analysis import compute_hr_drift_rate
+    return compute_hr_drift_rate(df, config)

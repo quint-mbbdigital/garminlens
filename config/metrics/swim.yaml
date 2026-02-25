@@ -252,6 +252,44 @@ metrics:
       sparkline: true
       format: "score_100"
 
+  hr_pace_coupling:
+    display_name: "HR–Pace Coupling"
+    unit: "r"
+    category: "session"
+    # Pearson r between pace and HR across active lengths.
+    # r ≈ +1 = HR rises with slower pace (normal aerobic response).
+    # r ≈  0 = decoupled (possible HR monitor dropout or abnormal session).
+    # Requires ≥5 active lengths with both HR and pace data.
+    source_fields:
+      - "hr_avg_bpm"
+      - "pace_per_100m"
+    formula: "custom:hr_pace_coupling_v1"
+    higher_is_better: null    # Neutral: context-dependent
+    cacheable: true
+    trendable: true
+    optional: true            # Silently skipped when no HR data present
+    ui:
+      sparkline: false
+      format: "decimal_2"
+
+  hr_drift_rate:
+    display_name: "HR Drift"
+    unit: "bpm/length"
+    category: "session"
+    # OLS slope of HR vs ordinal length position across active lengths.
+    # Positive = cardiac drift (HR rising over the session at constant pace).
+    # Requires ≥5 active lengths with HR data.
+    source_fields:
+      - "hr_avg_bpm"
+    formula: "custom:hr_drift_rate_v1"
+    higher_is_better: false   # Lower drift = better aerobic fitness
+    cacheable: true
+    trendable: true
+    optional: true            # Silently skipped when no HR data present
+    ui:
+      sparkline: false
+      format: "decimal_2"
+
   # ── Set-level metrics (computed after reconstruction) ─────────────────────
 
   set_avg_pace:

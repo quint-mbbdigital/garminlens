@@ -1,7 +1,8 @@
 "use client";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { Trophy } from "lucide-react";
-import type { ExperimentWeekRow, PRRecord, ScoreDisplayThresholds } from "@/lib/types";
+import type { ExperimentSummary, ExperimentWeekRow, PRRecord, ScoreDisplayThresholds } from "@/lib/types";
 import { shortDate, formatPace, formatDistance } from "@/lib/utils";
 import { ScoreBar } from "@/components/ui/score-bar";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -13,6 +14,10 @@ interface Props {
   onSelectWeek?: (weekStart: string) => void;
   /** Score bar color thresholds from GET /config/defaults. Defaults preserve backward compat. */
   scoreThresholds?: ScoreDisplayThresholds;
+  /** All available experiment templates for the experiment selector. */
+  availableExperiments?: ExperimentSummary[];
+  /** Activity type for experiment weeks refetch. */
+  activityType?: string;
 }
 
 /** Format a PR value based on its unit string. */
@@ -23,9 +28,25 @@ function formatPRValue(value: number, unit: string): string {
 }
 
 export function ExperimentRows({
-  weeks, prs, selectedWeek, onSelectWeek,
+  weeks: initialWeeks, prs, selectedWeek, onSelectWeek,
   scoreThresholds = { good: 80, ok: 50 },
+  availableExperiments = [],
+  activityType = "swim",
 }: Props) {
+  const [weeks, setWeeks] = useState<ExperimentWeekRow[]>(initialWeeks);
+  const [selectedExpId, setSelectedExpId] = useState<string>(
+    availableExperiments[0]?.id ?? ""
+  );
+
+  // Refetch weeks when experiment selection changes (skip initial mount)
+  useEffect(() => {
+    if (!selectedExpId) return;
+    fetch(`/api/experiments/${encodeURIComponent(selectedExpId)}/weeks?activity_type=${encodeURIComponent(activityType)}`)
+      .then((r) => r.ok ? r.json() : Promise.reject(r.status))
+      .then((data: ExperimentWeekRow[]) => setWeeks(data))
+      .catch(() => { /* silently keep previous data */ });
+  }, [selectedExpId, activityType]);
+
   // Show ALL PRs, sorted: current-session PRs first, then by date descending.
   const allPRs = Object.entries(prs).sort(([, a], [, b]) => {
     if (a.isCurrent !== b.isCurrent) return a.isCurrent ? -1 : 1;
@@ -34,9 +55,23 @@ export function ExperimentRows({
 
   return (
     <div className="flex flex-col gap-1">
-      <h2 className="text-xs font-semibold uppercase tracking-widest text-text-primary mb-2">
-        Progress
-      </h2>
+      <div className="flex items-center justify-between mb-2">
+        <h2 className="text-xs font-semibold uppercase tracking-widest text-text-primary">
+          Progress
+        </h2>
+        {availableExperiments.length > 1 && (
+          <select
+            value={selectedExpId}
+            onChange={(e) => setSelectedExpId(e.target.value)}
+            className="text-2xs border border-border rounded px-1 py-px bg-surface text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 max-w-[120px] truncate"
+            aria-label="Select experiment template"
+          >
+            {availableExperiments.map((exp) => (
+              <option key={exp.id} value={exp.id}>{exp.displayName}</option>
+            ))}
+          </select>
+        )}
+      </div>
 
       {weeks.length === 0 && (
         <EmptyState

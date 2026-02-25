@@ -10,11 +10,13 @@ See docs/EXTENDING_INTEGRATIONS.md §rich-cli.
 from __future__ import annotations
 import typer
 from garminlens.cli.commands.diff import diff_command
+from garminlens.cli.commands.experiment import experiment_command
 from garminlens.cli.commands.export import export_command
 from garminlens.cli.commands.ingest import ingest_command
 from garminlens.cli.commands.recompute import recompute_command
 from garminlens.cli.commands.summarize import summarize_command
 from garminlens.cli.commands.validate import validate_command
+from garminlens.cli.commands.watch import watch_command
 
 app = typer.Typer(
     name="garminlens",
@@ -28,6 +30,8 @@ app.command("summarize")(summarize_command)
 app.command("diff")(diff_command)
 app.command("export")(export_command)
 app.command("recompute")(recompute_command)
+app.command("experiment")(experiment_command)
+app.command("watch")(watch_command)
 
 
 @app.command("serve")

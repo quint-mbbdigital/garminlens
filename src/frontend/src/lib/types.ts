@@ -59,6 +59,8 @@ export interface TrendPoint {
   date: string;
   value: number;
   activityId: string;
+  ciLower?: number | null;
+  ciUpper?: number | null;
 }
 
 export interface TrendSeries {
@@ -110,6 +112,13 @@ export interface CoachingCritique {
   primaryLever?: LeverResult;
   secondaryLever?: LeverResult;
   allLevers: LeverResult[];
+}
+
+export interface ExperimentSummary {
+  id: string;
+  displayName: string;
+  description: string;
+  activityType: string;
 }
 
 export interface ExperimentWeekRow {
@@ -203,4 +212,38 @@ export interface QualityDashboardResponse {
   totalActivities: number;
   activitiesWithFlags: number;
   flagSummaries: QualityFlagSummary[];
+}
+
+export interface ClusterResponse {
+  clusterMap: Record<string, number>;
+  clusterLabels: string[];
+  clusterColors: string[];
+}
+
+export interface SessionReport {
+  activity: Activity;
+  metrics: MetricValue[];
+  lengths: Length[];
+  coaching: CoachingCritique | null;
+  generatedAt: string;
+}
+
+export interface WorkoutSet {
+  reps: number;
+  distanceM: number;
+  restSeconds: number;
+  intensity: "easy" | "moderate" | "hard";
+  stroke: string | null;
+  targetHint: string | null;
+}
+
+export interface WorkoutPlan {
+  activityId: string;
+  focus: string;
+  sets: WorkoutSet[];
+  rationale: string;
+  primaryStroke: string | null;
+  totalDistanceM: number;
+  estimatedDurationMinutes: number;
+  markdown: string;
 }

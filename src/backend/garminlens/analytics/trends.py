@@ -14,12 +14,14 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
+from math import sqrt
+from statistics import NormalDist, mean, stdev
 from typing import Any
 
 import duckdb
 from loguru import logger
 
-from garminlens.config.models import ConfigModel
+from garminlens.config.models import BayesianConfig, ConfigModel
 
 
 @dataclass
@@ -28,6 +30,8 @@ class TrendPoint:
     date: str           # ISO-8601 date string (YYYY-MM-DD)
     value: float
     activity_id: str
+    ci_lower: float | None = None   # Bayesian credible interval lower bound
+    ci_upper: float | None = None   # Bayesian credible interval upper bound
 
 
 @dataclass
@@ -109,6 +113,14 @@ class TrendsComputer:
             for r in rows
         ]
 
+        # Attach Bayesian credible intervals when config has bayesian settings
+        bayesian_cfg = getattr(self._config.analytics, "bayesian", None)
+        if bayesian_cfg is not None:
+            ci_pairs = _bayesian_ci(points, self._windows.default, bayesian_cfg)
+            for pt, (ci_lo, ci_hi) in zip(points, ci_pairs):
+                pt.ci_lower = ci_lo
+                pt.ci_upper = ci_hi
+
         rolling_7  = _rolling_mean(points, self._windows.short)
         rolling_14 = _rolling_mean(points, self._windows.medium)
         rolling_28 = _rolling_mean(points, self._windows.long)
@@ -182,6 +194,69 @@ def _rolling_mean(points: list[TrendPoint], window_days: int) -> list[float | No
             if datetime.fromisoformat(p.date) >= cutoff
         ]
         result.append(sum(window_vals) / len(window_vals) if window_vals else None)
+    return result
+
+
+def _bayesian_ci(
+    points: list[TrendPoint],
+    window_days: int,
+    cfg: BayesianConfig,
+) -> list[tuple[float | None, float | None]]:
+    """
+    Compute Bayesian credible interval per point using conjugate normal-normal model.
+
+    Prior:      μ ~ N(global_mean, (prior_std_scale × global_std)²)
+    Likelihood: x_i ~ N(μ, global_std²)
+    Posterior:  μ | data ~ N(μ_n, σ_n²)
+
+    Returns (ci_lower, ci_upper) at the first and last uncertainty_quantiles.
+    Returns (None, None) for windows with fewer than 2 points.
+    """
+    if len(points) < 2:
+        return [(None, None)] * len(points)
+
+    all_values = [p.value for p in points]
+    global_mean = mean(all_values)
+    global_std  = stdev(all_values)
+    if global_std == 0.0:
+        return [(None, None)] * len(points)
+
+    quantiles = sorted(cfg.uncertainty_quantiles)
+    norm   = NormalDist()
+    z_low  = norm.inv_cdf(quantiles[0])
+    z_high = norm.inv_cdf(quantiles[-1])
+
+    sigma_prior_sq = (cfg.prior_std_scale * global_std) ** 2
+    sigma_like_sq  = global_std ** 2
+
+    result: list[tuple[float | None, float | None]] = []
+    for i, point in enumerate(points):
+        try:
+            point_date = datetime.fromisoformat(point.date)
+        except ValueError:
+            result.append((None, None))
+            continue
+
+        cutoff = point_date - timedelta(days=window_days - 1)
+        window_vals = [
+            p.value for p in points[: i + 1]
+            if datetime.fromisoformat(p.date) >= cutoff
+        ]
+        n = len(window_vals)
+        if n < 2:
+            result.append((None, None))
+            continue
+
+        x_bar = mean(window_vals)
+        # Posterior variance: σ_n² = 1 / (1/σ₀² + n/σ²)
+        sigma_post_sq = 1.0 / (1.0 / sigma_prior_sq + n / sigma_like_sq)
+        # Posterior mean: μ_n = σ_n² × (μ₀/σ₀² + n·x̄/σ²)
+        mu_post = sigma_post_sq * (
+            global_mean / sigma_prior_sq + n * x_bar / sigma_like_sq
+        )
+        sigma_post = sqrt(sigma_post_sq)
+        result.append((mu_post + z_low * sigma_post, mu_post + z_high * sigma_post))
+
     return result
 
 

@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import type {
-  Activity, CoachingCritique, Length, MetricValue, Set, UITokens,
+  Activity, CoachingCritique, Length, MetricValue, Set, UITokens, WorkoutPlan,
 } from "@/lib/types";
 import { api } from "@/lib/api";
 import { useUIStore } from "@/lib/store";
@@ -14,6 +14,7 @@ interface ActivityDrawerData {
   sets: Set[];
   metrics: MetricValue[];
   coaching: CoachingCritique | null;
+  workout: WorkoutPlan | null;
 }
 
 interface Props {
@@ -54,9 +55,10 @@ export function ActivityDrawer({ uiTokens, allActivities }: Props) {
       api.getSets(id),
       api.getMetrics(id),
       api.getCoaching(id).catch(() => null),
-    ]).then(([activity, lengths, sets, metrics, coaching]) => {
+      api.getWorkout(id).catch(() => null),
+    ]).then(([activity, lengths, sets, metrics, coaching, workout]) => {
       if (!cancelled) {
-        setData({ activity, lengths, sets, metrics, coaching });
+        setData({ activity, lengths, sets, metrics, coaching, workout });
         setLoading(false);
       }
     }).catch((err: unknown) => {
@@ -126,8 +128,9 @@ export function ActivityDrawer({ uiTokens, allActivities }: Props) {
                   api.getSets(id),
                   api.getMetrics(id),
                   api.getCoaching(id).catch(() => null),
-                ]).then(([activity, lengths, sets, metrics, coaching]) => {
-                  setData({ activity, lengths, sets, metrics, coaching });
+                  api.getWorkout(id).catch(() => null),
+                ]).then(([activity, lengths, sets, metrics, coaching, workout]) => {
+                  setData({ activity, lengths, sets, metrics, coaching, workout });
                   setLoading(false);
                 }).catch((err: unknown) => {
                   setError(err instanceof Error ? err.message : "Failed to load activity");
@@ -150,6 +153,7 @@ export function ActivityDrawer({ uiTokens, allActivities }: Props) {
           sets={data.sets}
           metrics={data.metrics}
           coaching={data.coaching}
+          workout={data.workout}
           allActivities={allActivities}
           uiTokens={uiTokens}
           dashboardMetrics={uiTokens.dashboardMetrics}

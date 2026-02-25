@@ -26,6 +26,21 @@ levers:
     summary_template: "Stroke consistency was the limiter in {dist_s} — {swolf_s} has room to improve with steadier mechanics."
     evidence_metric: "strokes_per_length"
     requires_hr: false
+    workout_template:
+      focus: "technique"
+      sets:
+        - reps: 6
+          distance_m: 50
+          rest_seconds: 30
+          intensity: "easy"
+          stroke: null          # Uses session primary stroke
+          target_hint: "Count strokes — aim for personal best -1"
+        - reps: 4
+          distance_m: 25
+          rest_seconds: 20
+          intensity: "easy"
+          stroke: null
+          target_hint: "Full extension drill — slow is smooth"
 
   # ── Flow & Turns ───────────────────────────────────────────────────────────
   flow_stoppage:
@@ -46,6 +61,21 @@ levers:
     summary_template: "Stoppage rate is elevated — {dist_s} had too many micro-breaks; build longer continuous blocks."
     evidence_metric: "rest_seconds"
     requires_hr: false
+    workout_template:
+      focus: "aerobic"
+      sets:
+        - reps: 1
+          distance_m: 400
+          rest_seconds: 60
+          intensity: "moderate"
+          stroke: null
+          target_hint: "No more than a breath at each wall — continuous flow"
+        - reps: 4
+          distance_m: 100
+          rest_seconds: 20
+          intensity: "moderate"
+          stroke: null
+          target_hint: "Touch and go — turn immediately"
 
   # ── Speed Mechanics ────────────────────────────────────────────────────────
   speed_mechanics:
@@ -61,6 +91,21 @@ levers:
     summary_template: "SWOLF improvement has plateaued — technique work will unlock the next level."
     evidence_metric: "pace_per_100m"
     requires_hr: false
+    workout_template:
+      focus: "speed"
+      sets:
+        - reps: 8
+          distance_m: 25
+          rest_seconds: 40
+          intensity: "hard"
+          stroke: null
+          target_hint: "Sprint with max DPS — feel the catch"
+        - reps: 4
+          distance_m: 50
+          rest_seconds: 30
+          intensity: "moderate"
+          stroke: null
+          target_hint: "Build pace from easy to race pace over the length"
 
   # ── Rest Creep ─────────────────────────────────────────────────────────────
   rest_creep:
@@ -80,6 +125,21 @@ levers:
     summary_template: "Rest times grew across the session — cap rests earlier to build aerobic capacity."
     evidence_metric: "rest_creep_seconds"
     requires_hr: false
+    workout_template:
+      focus: "aerobic"
+      sets:
+        - reps: 8
+          distance_m: 50
+          rest_seconds: 30
+          intensity: "moderate"
+          stroke: null
+          target_hint: "Start 30s rest — reduce by 5s each 2 reps"
+        - reps: 4
+          distance_m: 100
+          rest_seconds: 20
+          intensity: "easy"
+          stroke: null
+          target_hint: "Keep rest strict — no extra recovery"
 
   # ── Aerobic Base (HR drift) ────────────────────────────────────────────────
   hr_drift:
@@ -99,3 +159,18 @@ levers:
     summary_template: "HR was elevated — {dist_s} challenged your aerobic base; easy volume will pay dividends."
     evidence_metric: "hr_avg_bpm"
     requires_hr: true          # Only fires if session has HR data
+    workout_template:
+      focus: "aerobic"
+      sets:
+        - reps: 1
+          distance_m: 800
+          rest_seconds: 120
+          intensity: "easy"
+          stroke: null
+          target_hint: "Nose-breathing pace — HR must stay in zone 2"
+        - reps: 6
+          distance_m: 50
+          rest_seconds: 45
+          intensity: "easy"
+          stroke: null
+          target_hint: "Recovery interval — HR below 65% max"

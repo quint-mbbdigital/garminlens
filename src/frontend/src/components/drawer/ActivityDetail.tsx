@@ -4,7 +4,7 @@ import { AppTooltip } from "@/components/ui/tooltip";
 import * as Tabs from "@radix-ui/react-tabs";
 import type {
   Activity, CoachingCritique, DashboardMetric, Length,
-  MetricValue, ScoreDisplayThresholds, Set, UITokens,
+  MetricValue, ScoreDisplayThresholds, Set, UITokens, WorkoutPlan,
 } from "@/lib/types";
 import { LengthTimeline } from "@/components/charts/LengthTimeline";
 import { EfficiencyFrontier } from "@/components/charts/EfficiencyFrontier";
@@ -32,11 +32,13 @@ interface Props {
   scoreThresholds?: ScoreDisplayThresholds;
   /** When provided, chip/session navigation calls this instead of router.push (drawer mode). */
   onNavigate?: (activityId: string) => void;
+  /** Generated workout plan from GET /coaching/{id}/workout — optional. */
+  workout?: WorkoutPlan | null;
 }
 
 export function ActivityDetail({
   activity, lengths, sets, metrics, coaching, allActivities, uiTokens,
-  dashboardMetrics = [], scoreThresholds = { good: 80, ok: 50 }, onNavigate,
+  dashboardMetrics = [], scoreThresholds = { good: 80, ok: 50 }, onNavigate, workout,
 }: Props) {
   const { unitSystem } = useUIStore();
   const [selectedSet, setSelectedSet] = useState<number | null>(null);
@@ -123,6 +125,16 @@ export function ActivityDetail({
           </p>
         </div>
         <div className="flex items-center gap-4 flex-shrink-0">
+          {/* Report link */}
+          <a
+            href={`/dashboard/activity/${activity.activityId}/report`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-2xs text-text-muted border border-border rounded px-2 py-px hover:text-text-secondary hover:border-text-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
+            aria-label="Open printable session report"
+          >
+            Report ↗
+          </a>
           {/* Consistency score bar */}
           {consistencyScore != null && (
             <div className="flex flex-col items-end gap-1">
@@ -262,8 +274,108 @@ export function ActivityDetail({
         {coaching && (coaching.primaryLever || coaching.summary) && (
           <CoachingCard coaching={coaching} scoreThresholds={scoreThresholds} />
         )}
+
+        {/* Next Workout */}
+        {workout && <WorkoutCard workout={workout} />}
       </div>
     </div>
+  );
+}
+
+// ── WorkoutCard ────────────────────────────────────────────────────────────────
+
+const INTENSITY_COLOR: Record<string, string> = {
+  easy:     "text-success",
+  moderate: "text-warning",
+  hard:     "text-error",
+};
+
+function WorkoutCard({ workout }: { workout: WorkoutPlan }) {
+  const [copied, setCopied] = useState(false);
+
+  function copyMarkdown() {
+    navigator.clipboard.writeText(workout.markdown).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    });
+  }
+
+  const distM = workout.totalDistanceM;
+  const distDisplay = distM >= 1000
+    ? `${(distM / 1000).toFixed(1)} km`
+    : `${distM.toFixed(0)} m`;
+
+  return (
+    <Card className="mt-4 border-success/20">
+      <CardHeader>
+        <div className="flex items-center justify-between">
+          <CardTitle>Next Workout</CardTitle>
+          <button
+            onClick={copyMarkdown}
+            className="text-2xs text-text-muted border border-border rounded px-2 py-px hover:text-text-secondary hover:border-text-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
+            aria-label="Copy workout as Markdown"
+          >
+            {copied ? "Copied!" : "Copy Markdown"}
+          </button>
+        </div>
+      </CardHeader>
+
+      {/* Focus + metadata */}
+      <p className="font-sans text-xs text-text-primary mb-2 leading-relaxed">{workout.focus}</p>
+      <p className="text-2xs text-text-muted mb-3">
+        {distDisplay} · ~{workout.estimatedDurationMinutes} min
+        {workout.primaryStroke ? ` · ${workout.primaryStroke}` : ""}
+      </p>
+
+      {/* Set table */}
+      {workout.sets.length > 0 && (
+        <div className="overflow-x-auto mb-3">
+          <table className="w-full text-xs">
+            <thead>
+              <tr className="text-2xs text-text-muted uppercase tracking-wide border-b border-border">
+                <th className="text-left pb-1 pr-3 font-medium">Set</th>
+                <th className="text-left pb-1 pr-3 font-medium">Intensity</th>
+                <th className="text-left pb-1 pr-3 font-medium">Rest</th>
+                <th className="text-left pb-1 font-medium">Note</th>
+              </tr>
+            </thead>
+            <tbody>
+              {workout.sets.map((s, i) => {
+                const setLabel = s.reps > 1
+                  ? `${s.reps}×${s.distanceM.toFixed(0)} m`
+                  : `${s.distanceM.toFixed(0)} m`;
+                return (
+                  <tr key={i} className="border-b border-border/40 last:border-0">
+                    <td className="py-1 pr-3 font-mono tabular-nums text-text-secondary">
+                      {setLabel}
+                      {s.stroke && (
+                        <span className="ml-1 text-text-muted">({s.stroke})</span>
+                      )}
+                    </td>
+                    <td className={`py-1 pr-3 font-medium capitalize ${INTENSITY_COLOR[s.intensity] ?? "text-text-secondary"}`}>
+                      {s.intensity}
+                    </td>
+                    <td className="py-1 pr-3 tabular-nums text-text-muted">
+                      {s.restSeconds > 0 ? `${s.restSeconds.toFixed(0)}s` : "—"}
+                    </td>
+                    <td className="py-1 text-text-muted max-w-[12rem] truncate">
+                      {s.targetHint ?? "—"}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {/* Rationale */}
+      {workout.rationale && (
+        <p className="font-sans text-2xs text-text-muted leading-relaxed border-t border-border/40 pt-2">
+          {workout.rationale}
+        </p>
+      )}
+    </Card>
   );
 }
 

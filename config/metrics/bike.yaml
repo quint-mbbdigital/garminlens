@@ -1,0 +1,68 @@
+# Cycling session metrics — computed from the activities table row.
+# Like run metrics, cycling has no per-length data; metrics use .first() on activity-level columns.
+# source_fields reference activities table columns loaded by MetricEngine._load_activity_row().
+# See docs/METRICS.md, docs/OPTIONAL_FEATURES_PLAN.md §Phase O9.
+config_version: "1.0"
+
+metrics:
+  bike_duration_seconds:
+    display_name: "Duration"
+    unit: "seconds"
+    category: "session"
+    source_fields:
+      - "duration_seconds"
+    formula: "pl.col('duration_seconds').first()"
+    higher_is_better: null
+    cacheable: true
+    trendable: false
+    optional: true
+    ui:
+      sparkline: false
+      format: "duration"
+
+  bike_distance_m:
+    display_name: "Distance"
+    unit: "m"
+    category: "session"
+    source_fields:
+      - "distance_m"
+    formula: "pl.col('distance_m').first()"
+    higher_is_better: true
+    cacheable: true
+    trendable: true
+    optional: true
+    ui:
+      sparkline: true
+      format: "distance"
+
+  bike_avg_speed_kmh:
+    display_name: "Avg Speed"
+    unit: "km/h"
+    category: "session"
+    source_fields:
+      - "distance_m"
+      - "duration_seconds"
+    # Speed = distance / time, converted m/s → km/h
+    formula: "pl.when(pl.col('duration_seconds').first() > 0).then(pl.col('distance_m').first() / pl.col('duration_seconds').first() * 3.6).otherwise(None)"
+    higher_is_better: true
+    cacheable: true
+    trendable: true
+    optional: true
+    ui:
+      sparkline: true
+      format: "score"
+
+  bike_avg_hr_bpm:
+    display_name: "Avg HR"
+    unit: "bpm"
+    category: "session"
+    source_fields:
+      - "avg_hr_bpm"
+    formula: "pl.col('avg_hr_bpm').first()"
+    higher_is_better: null
+    cacheable: true
+    trendable: true
+    optional: true
+    ui:
+      sparkline: false
+      format: "bpm"

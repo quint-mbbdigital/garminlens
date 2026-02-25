@@ -266,6 +266,10 @@ class CoachingLeverConfig(BaseModel):
     stoppage_threshold_per_km: float | None = None
     rest_creep_threshold_seconds: int | None = None
     drift_threshold_bpm_per_hour: float | None = None
+    # Optional workout template for auto-generated next-session plans.
+    # Keys: focus, sets (list of {reps, distance_m, rest_seconds, intensity, stroke}).
+    # See docs/OPTIONAL_FEATURES_PLAN.md §Phase O5.
+    workout_template: dict[str, Any] | None = None
 
 
 class CoachingLeversConfig(BaseModel):
@@ -468,6 +472,17 @@ class BayesianConfig(BaseModel):
     uncertainty_quantiles: list[float]
 
 
+class ClusteringConfig(BaseModel):
+    """Session style clustering configuration from config/analytics.yaml#clustering."""
+
+    enabled: bool = True
+    n_clusters: int = 3
+    feature_weights: dict[str, float] = Field(default_factory=dict)
+    min_sessions_to_cluster: int = 6
+    cluster_labels: list[str] = Field(default_factory=list)
+    cluster_colors: list[str] = Field(default_factory=list)
+
+
 class AnalyticsConfig(BaseModel):
     """Full contents of config/analytics.yaml."""
 
@@ -477,6 +492,7 @@ class AnalyticsConfig(BaseModel):
     consistency: ConsistencyAnalyticsConfig
     change_point: ChangePointConfig
     bayesian: BayesianConfig
+    clustering: ClusteringConfig | None = None
 
 
 # ── Quality flag severity config ──────────────────────────────────────────────
@@ -492,6 +508,32 @@ class QualityFlagSeverityConfig(BaseModel):
 
     config_version: str = "1.0"
     flag_severity: dict[str, str] = Field(default_factory=dict)
+
+
+# ── Ingest config models ──────────────────────────────────────────────────────
+
+
+class EmailIngestConfig(BaseModel):
+    """Email/IMAP auto-ingest settings from config/ingest.yaml#email."""
+
+    enabled: bool = False
+    imap_host: str = ""
+    imap_port: int = 993
+    use_ssl: bool = True
+    username: str = ""
+    password: str = ""
+    folder: str = "INBOX"
+    subject_filter: str = "Garmin"
+    poll_interval_seconds: int = 300
+    mark_read_after_ingest: bool = True
+    attachment_extensions: list[str] = Field(default_factory=lambda: [".fit", ".zip"])
+
+
+class IngestConfig(BaseModel):
+    """Full contents of config/ingest.yaml."""
+
+    config_version: str = "1.0"
+    email: EmailIngestConfig = Field(default_factory=EmailIngestConfig)
 
 
 # ── Main config model ─────────────────────────────────────────────────────────
@@ -604,6 +646,7 @@ class ConfigModel(BaseModel):
     ui_labels: UILabelsConfig
     ui_themes: UIThemesConfig
     analytics: AnalyticsConfig
+    ingest_config: IngestConfig = Field(default_factory=IngestConfig)
     # Merged metric definitions from all config/metrics/*.yaml files.
     # Key = metric_id (globally unique); value = MetricConfig.
     metrics: dict[str, MetricConfig]

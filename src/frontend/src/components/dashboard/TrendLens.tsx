@@ -1,6 +1,6 @@
 "use client";
 import { X, Trophy } from "lucide-react";
-import type { Activity, DashboardMetric, PRRecord, TrendSeries, UITokens } from "@/lib/types";
+import type { Activity, ClusterResponse, DashboardMetric, PRRecord, TrendSeries, UITokens } from "@/lib/types";
 import { SparkLine } from "@/components/charts/SparkLine";
 import { Kbd } from "@/components/ui/kbd";
 import { formatPace, formatDistance, formatDelta, shortDate } from "@/lib/utils";
@@ -16,6 +16,8 @@ interface Props {
   dashboardMetrics: DashboardMetric[];
   /** Activity type tokens for icons in session list. */
   activityTypeTokens?: UITokens["activityTypeTokens"];
+  /** Session style clusters from GET /analytics/clusters. */
+  clusters?: ClusterResponse | null;
   /** Currently keyboard-focused session index (J/K navigation from parent). */
   focusedIdx?: number;
   onFocusedIdxChange?: (idx: number) => void;
@@ -48,6 +50,7 @@ const TIME_WINDOWS: Array<7 | 14 | 28> = [7, 14, 28];
 export function TrendLens({
   trends, prs, activities, selectedWeek, onClearWeek, dashboardMetrics,
   activityTypeTokens = {},
+  clusters,
   focusedIdx = 0, onFocusedIdxChange,
 }: Props) {
   const {
@@ -135,6 +138,9 @@ export function TrendLens({
             : series.points.map((p) => p.value).filter((v): v is number => v !== null);
 
           const latest = series.latestValue;
+          const latestPoint = series.points[series.points.length - 1];
+          const ciLower = latestPoint?.ciLower;
+          const ciUpper = latestPoint?.ciUpper;
           const { text: rawDelta, positive } = formatDelta(series.delta28D, higherIsBetter);
           const deltaText = deltaFormat && series.delta28D != null
             ? deltaFormat(series.delta28D)
@@ -151,6 +157,11 @@ export function TrendLens({
               <div className="text-xl font-bold leading-none tabular-nums" style={{ color }}>
                 {latest != null ? format(latest) : "—"}
               </div>
+              {ciLower != null && ciUpper != null && (
+                <div className="text-2xs text-text-muted tabular-nums mt-0.5">
+                  ±{format(Math.abs(ciUpper - ciLower) / 2)}
+                </div>
+              )}
               <div className="mt-1">
                 <SparkLine data={sparkData} color={color} height={28} label={label} />
                 <div className="text-2xs text-text-secondary text-right mt-1 tabular-nums">
@@ -174,6 +185,9 @@ export function TrendLens({
             const isPR  = prs["median_swolf"]?.activityId === a.activityId;
             const isFocused = idx === focusedIdx;
             const typeToken = activityTypeTokens[a.activityType];
+            const clusterIdx = clusters?.clusterMap[a.activityId];
+            const clusterColor = clusterIdx != null ? (clusters?.clusterColors[clusterIdx] ?? null) : null;
+            const clusterLabel = clusterIdx != null ? (clusters?.clusterLabels[clusterIdx] ?? null) : null;
 
             // Compare mode: show slot buttons instead of navigation
             if (compareMode) {
@@ -212,6 +226,14 @@ export function TrendLens({
                     B
                   </button>
                   {typeToken && <span aria-hidden="true" className="text-xs">{typeToken.icon}</span>}
+                  {clusterColor && (
+                    <span
+                      title={clusterLabel ?? undefined}
+                      className="w-1.5 h-1.5 rounded-full flex-shrink-0"
+                      style={{ backgroundColor: clusterColor }}
+                      aria-label={clusterLabel ?? "Cluster"}
+                    />
+                  )}
                   <span className="text-text-muted w-16 flex-shrink-0">{shortDate(a.startTs ?? "")}</span>
                   <span className="text-text-secondary w-16 flex-shrink-0">
                     {unitSystem === "yards"
@@ -237,6 +259,14 @@ export function TrendLens({
                 }`}
               >
                 {typeToken && <span aria-hidden="true" className="text-xs">{typeToken.icon}</span>}
+                {clusterColor && (
+                  <span
+                    title={clusterLabel ?? undefined}
+                    className="w-1.5 h-1.5 rounded-full flex-shrink-0"
+                    style={{ backgroundColor: clusterColor }}
+                    aria-label={clusterLabel ?? "Cluster"}
+                  />
+                )}
                 <span className="text-text-muted w-16 flex-shrink-0">{shortDate(a.startTs ?? "")}</span>
                 <span className="text-text-secondary w-16 flex-shrink-0">
                   {unitSystem === "yards"

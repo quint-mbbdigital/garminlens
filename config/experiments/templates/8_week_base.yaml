@@ -1,0 +1,54 @@
+# 8-Week Aerobic Base Block — Karpathy-style weekly tracker.
+# Periodization template focused on building aerobic capacity with steady SWOLF improvement.
+# Automatically available via GET /experiments.
+# See docs/OPTIONAL_FEATURES_PLAN.md §Phase O7.
+config_version: "1.0"
+
+id: swim_8_week_aerobic_base
+display_name: "8-Week Aerobic Base"
+description: "Build aerobic base with progressive volume and SWOLF improvement focus."
+activity_type: swim
+
+# ── Date window ───────────────────────────────────────────────────────────────
+date_window:
+  type: rolling
+  weeks: 8
+
+# ── Weekly targets ────────────────────────────────────────────────────────────
+# Phase 1 (weeks 1–2): Technique — lower volume, technique focus
+# Phase 2 (weeks 3–6): Volume build — increasing distance
+# Phase 3 (week 7): Sharpening — quality over quantity
+# Phase 4 (week 8): Deload — recovery
+targets:
+  sessions_per_week: 3
+  min_distance_per_week_m: 4000       # Aerobic base requires ~4km/week minimum
+  consistency_score: 75               # Higher consistency target vs default
+  active_distance_m: 2000             # Median session target: 2km
+  median_swolf: null                  # Lower-is-better — track trend manually
+  hr_pace_coupling: null              # Track but don't target
+
+# ── Scoring weights (must sum to 1.0) ─────────────────────────────────────────
+scoring:
+  consistency_score: 0.30
+  active_distance_m: 0.40
+  median_swolf: 0.20
+  hr_pace_coupling: 0.10
+
+# ── Display options ────────────────────────────────────────────────────────────
+display:
+  show_today_highlight: true
+  show_progress_bars: true
+  highlight_color: "#10b981"    # Green — aerobic emphasis
+  columns:
+    - metric_id: "active_distance_m"
+      label: "Distance"
+      format: "distance"
+    - metric_id: "median_swolf"
+      label: "SWOLF"
+      format: "score"
+    - metric_id: "consistency_score"
+      label: "Consistency"
+      format: "score_100"
+    - metric_id: "hr_pace_coupling"
+      label: "HR Coupling"
+      format: "score"

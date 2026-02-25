@@ -8,6 +8,7 @@ config_version: "1.0"
 enabled_activities:
   - swim
   - run
+  - bike
 
 default_activity: swim
 

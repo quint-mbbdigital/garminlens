@@ -103,6 +103,8 @@ class TrendPointResponse(_Base):
     date: str
     value: float
     activity_id: str
+    ci_lower: float | None = None   # Bayesian credible interval lower bound
+    ci_upper: float | None = None   # Bayesian credible interval upper bound
 
 
 class TrendSeriesResponse(_Base):
@@ -234,6 +236,46 @@ class CompareResponse(_Base):
     header_a: str
     header_b: str
     diffs: list[MetricDiffEntryResponse] = []
+
+
+# ── Workout plan ──────────────────────────────────────────────────────────────
+
+class WorkoutSetResponse(_Base):
+    reps: int
+    distance_m: float
+    rest_seconds: float
+    intensity: str
+    stroke: str | None = None
+    target_hint: str | None = None
+
+
+class WorkoutPlanResponse(_Base):
+    activity_id: str
+    focus: str
+    sets: list[WorkoutSetResponse] = []
+    rationale: str = ""
+    primary_stroke: str | None = None
+    total_distance_m: float
+    estimated_duration_minutes: int
+    markdown: str = ""
+
+
+# ── Session report ────────────────────────────────────────────────────────────
+
+class SessionReportResponse(_Base):
+    activity: ActivityResponse
+    metrics: list[MetricValueResponse] = []
+    lengths: list[LengthResponse] = []
+    coaching: CoachingCritiqueResponse | None = None
+    generated_at: str = ""
+
+
+# ── Session style clusters ────────────────────────────────────────────────────
+
+class ClusterResponse(_Base):
+    cluster_map: dict[str, int] = {}
+    cluster_labels: list[str] = []
+    cluster_colors: list[str] = []
 
 
 # ── Quality dashboard ─────────────────────────────────────────────────────────

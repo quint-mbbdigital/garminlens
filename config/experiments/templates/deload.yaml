@@ -1,0 +1,47 @@
+# Deload / Recovery Week Template — Karpathy-style weekly tracker.
+# One-week recovery block at reduced volume (~50%) after a training block.
+# Automatically available via GET /experiments.
+# See docs/OPTIONAL_FEATURES_PLAN.md §Phase O7.
+config_version: "1.0"
+
+id: swim_deload_week
+display_name: "Recovery Block"
+description: "One-week deload at 50% volume. Monitor fatigue markers and maintain form."
+activity_type: swim
+
+# ── Date window ───────────────────────────────────────────────────────────────
+date_window:
+  type: rolling
+  weeks: 4     # Show 4 weeks of context for recovery trend
+
+# ── Weekly targets ────────────────────────────────────────────────────────────
+# Targets intentionally lower — recovery is the goal
+targets:
+  sessions_per_week: 2               # Reduced frequency
+  min_distance_per_week_m: 1500      # 50% of typical 3km/week base
+  consistency_score: 60              # Relaxed — drills, not sets
+  active_distance_m: 800             # Short, technique-focused sessions
+  median_swolf: null
+  rest_creep_seconds: null
+
+# ── Scoring weights (must sum to 1.0) ─────────────────────────────────────────
+scoring:
+  consistency_score: 0.50            # Technique quality matters most in deload
+  active_distance_m: 0.30
+  median_swolf: 0.20
+
+# ── Display options ────────────────────────────────────────────────────────────
+display:
+  show_today_highlight: true
+  show_progress_bars: true
+  highlight_color: "#f59e0b"    # Amber — recovery / rest phase
+  columns:
+    - metric_id: "active_distance_m"
+      label: "Distance"
+      format: "distance"
+    - metric_id: "median_swolf"
+      label: "SWOLF"
+      format: "score"
+    - metric_id: "consistency_score"
+      label: "Consistency"
+      format: "score_100"

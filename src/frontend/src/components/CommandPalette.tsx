@@ -2,7 +2,7 @@
 import { useEffect, useCallback } from "react";
 import { Command } from "cmdk";
 import { useRouter } from "next/navigation";
-import type { Activity, UITokens } from "@/lib/types";
+import type { Activity, MetricCatalogEntry, UITokens } from "@/lib/types";
 import { useUIStore } from "@/lib/store";
 import { formatDistance } from "@/lib/utils";
 import { Kbd } from "@/components/ui/kbd";
@@ -10,6 +10,7 @@ import { Kbd } from "@/components/ui/kbd";
 interface Props {
   activities: Activity[];
   activityTypeTokens?: UITokens["activityTypeTokens"];
+  metricCatalog?: MetricCatalogEntry[];
 }
 
 function PaletteGroupHeading({ children }: { children: React.ReactNode }) {
@@ -18,7 +19,7 @@ function PaletteGroupHeading({ children }: { children: React.ReactNode }) {
   );
 }
 
-export function CommandPalette({ activities, activityTypeTokens = {} }: Props) {
+export function CommandPalette({ activities, activityTypeTokens = {}, metricCatalog = [] }: Props) {
   const { paletteOpen, openPalette, closePalette } = useUIStore();
   const router = useRouter();
 
@@ -108,6 +109,27 @@ export function CommandPalette({ activities, activityTypeTokens = {} }: Props) {
                 );
               })}
             </Command.Group>
+
+            {metricCatalog.length > 0 && (
+              <Command.Group heading={<PaletteGroupHeading>Metrics</PaletteGroupHeading>}>
+                {metricCatalog.map((m) => (
+                  <Command.Item
+                    key={m.metricId}
+                    value={`metric ${m.metricId} ${m.displayName} ${m.unit} ${m.category}`}
+                    onSelect={closePalette}
+                    className="flex items-center justify-between rounded px-2 py-2 text-sm cursor-pointer hover:bg-surface-elevated aria-selected:bg-surface-elevated focus-visible:outline-none"
+                  >
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className="font-mono text-2xs text-accent flex-shrink-0">{m.metricId}</span>
+                      <span className="truncate text-text-secondary">{m.displayName}</span>
+                    </div>
+                    <span className="text-2xs text-text-muted flex-shrink-0 ml-2">
+                      {m.unit} · {m.category}
+                    </span>
+                  </Command.Item>
+                ))}
+              </Command.Group>
+            )}
           </Command.List>
 
           {/* Phase 4a: enriched shortcut grid footer */}

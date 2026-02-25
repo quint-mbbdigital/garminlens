@@ -1,4 +1,4 @@
-"""garminlens export — export an activity to CSV or Markdown"""
+"""garminlens export — export an activity to CSV, Markdown, or Parquet"""
 from __future__ import annotations
 from enum import Enum
 from pathlib import Path
@@ -11,6 +11,7 @@ console = Console()
 class ExportFormat(str, Enum):
     csv = "csv"
     markdown = "md"
+    parquet = "parquet"
 
 
 def export_command(
@@ -18,7 +19,7 @@ def export_command(
     fmt: ExportFormat = typer.Option(ExportFormat.csv, "--format", "-f"),
     output: Path = typer.Option(None, "--output", "-o", help="Output file path"),
 ) -> None:
-    """Export an activity's lengths and metrics to CSV or Markdown."""
+    """Export an activity's lengths and metrics to CSV, Markdown, or Parquet."""
     from garminlens.config import load_config
     from garminlens.db import get_connection
 
@@ -36,6 +37,24 @@ def export_command(
         f"SELECT length_number, is_active, stroke_type, distance_m, time_seconds, stroke_count, pace_seconds_per_100m, swolf, dps_m FROM {act_cfg.length_table} WHERE activity_id = ? ORDER BY length_number",
         [activity_id],
     ).fetchall() if act_cfg else []
+
+    if fmt == ExportFormat.parquet:
+        # DuckDB has native Parquet support — export three related tables at once.
+        out_path = output or Path(f"{activity_id}.parquet")
+        tmp_path = str(out_path)
+        conn.execute(f"""
+            COPY (
+                SELECT a.*, l.*, m.metric_id, m.value AS metric_value
+                FROM activities a
+                LEFT JOIN {act_cfg.length_table if act_cfg else 'lengths_swim'} l
+                    ON l.activity_id = a.activity_id
+                LEFT JOIN computed_metrics m
+                    ON m.activity_id = a.activity_id
+                WHERE a.activity_id = ?
+            ) TO '{tmp_path}' (FORMAT PARQUET)
+        """, [activity_id])
+        console.print(f"[green]Exported[/green] Parquet -> {out_path}")
+        return
 
     if fmt == ExportFormat.csv:
         lines = ["length_number,is_active,stroke_type,distance_m,time_seconds,stroke_count,pace_s_per_100m,swolf,dps_m"]

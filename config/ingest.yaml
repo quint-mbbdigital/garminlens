@@ -1,0 +1,23 @@
+# GarminLens Ingest Configuration
+# Credentials and private settings go in config/local.yaml (git-ignored).
+# See docs/EXTENDING_INTEGRATIONS.md §email-ingest.
+config_version: "1.0"
+
+# ── Email / IMAP auto-ingest ──────────────────────────────────────────────────
+# When enabled, polls the IMAP mailbox for messages matching subject_filter
+# and extracts .fit/.zip attachments for automatic ingestion.
+# WARNING: credentials in config/local.yaml only — never commit real credentials.
+email:
+  enabled: false
+  imap_host: ""           # e.g. "imap.gmail.com"
+  imap_port: 993          # 993 = IMAPS (TLS); 143 = IMAP (STARTTLS)
+  use_ssl: true           # true for port 993; false for STARTTLS on 143
+  username: ""            # Your email address
+  password: ""            # App password or IMAP password (use local.yaml override)
+  folder: "INBOX"         # IMAP folder/mailbox to poll
+  subject_filter: "Garmin"  # Only process messages whose subject contains this string
+  poll_interval_seconds: 300  # 5 minutes between polls
+  mark_read_after_ingest: true  # Set \Seen flag on successfully ingested messages
+  attachment_extensions:
+    - ".fit"
+    - ".zip"

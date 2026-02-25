@@ -9,9 +9,10 @@
  */
 
 import type {
-  Activity, CoachingCritique, CompareResponse, Defaults, ExperimentWeekRow,
+  Activity, ClusterResponse, CoachingCritique, CompareResponse, Defaults,
+  ExperimentSummary, ExperimentWeekRow,
   Length, MetricCatalogEntry, MetricValue, Notification, PRRecord,
-  QualityDashboardResponse, Set, Streak, TrendSeries, UITokens,
+  QualityDashboardResponse, SessionReport, Set, Streak, TrendSeries, UITokens, WorkoutPlan,
 } from "@/lib/types";
 
 async function get<T>(path: string, params?: Record<string, string>): Promise<T> {
@@ -51,12 +52,16 @@ export const api = {
   // Coaching
   getCoaching: (id: string) =>
     get<CoachingCritique>(`/coaching/${id}`),
+  getWorkout: (id: string) =>
+    get<WorkoutPlan>(`/coaching/${id}/workout`),
+  getSessionReport: (id: string) =>
+    get<SessionReport>(`/activities/${id}/report`),
   getNotifications: (activityType = "swim") =>
     get<Notification[]>(`/coaching/notifications/all`, { activity_type: activityType }),
 
   // Experiments
   getExperiments: () =>
-    get<{ id: string; displayName: string; description: string; activityType: string }[]>(`/experiments`),
+    get<ExperimentSummary[]>(`/experiments`),
   getExperimentWeeks: (id: string, activityType = "swim") =>
     get<ExperimentWeekRow[]>(`/experiments/${id}/weeks`, { activity_type: activityType }),
 
@@ -73,4 +78,6 @@ export const api = {
     get<CompareResponse>(`/analytics/compare`, { activity_a: idA, activity_b: idB }),
   getQualityDashboard: (activityType?: string) =>
     get<QualityDashboardResponse>(`/analytics/quality`, activityType ? { activity_type: activityType } : {}),
+  getClusters: (activityType = "swim") =>
+    get<ClusterResponse>(`/analytics/clusters`, { activity_type: activityType }),
 };

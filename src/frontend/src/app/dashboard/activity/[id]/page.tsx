@@ -16,12 +16,13 @@ export default async function ActivityPage({ params }: Props) {
     ]);
     const activityType = defaults.defaultActivityType;
 
-    const [activity, lengths, sets, metrics, coaching, allActivities] = await Promise.all([
+    const [activity, lengths, sets, metrics, coaching, workout, allActivities] = await Promise.all([
       api.getActivity(id),
       api.getLengths(id),
       api.getSets(id),
       api.getMetrics(id),
-      api.getCoaching(id),
+      api.getCoaching(id).catch(() => null),
+      api.getWorkout(id).catch(() => null),
       api.listActivities(activityType, 20),
     ]);
     return (
@@ -35,6 +36,7 @@ export default async function ActivityPage({ params }: Props) {
         uiTokens={uiTokens}
         dashboardMetrics={uiTokens.dashboardMetrics}
         scoreThresholds={defaults.scoreDisplayThresholds}
+        workout={workout}
       />
     );
   } catch {
